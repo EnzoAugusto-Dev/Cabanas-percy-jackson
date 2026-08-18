@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qual é a sua cabana no Acampamento Meio-Sangue?</title>
+<meta name="description" content="Teste multidimensional recreativo que estima qual das 18 cabanas elegíveis do Acampamento Meio-Sangue mais combina com o seu perfil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS DE DESIGN
+   ============================================================ */
+:root{
+  --noite-profunda:#0B1120;
+  --noite-elevada:#131C2E;
+  --noite-borda:#1E2A42;
+  --marmore:#EDE6D6;
+  --marmore-suave:#A9B0C0;
+  --bronze:#CD7F32;
+  --ouro:#D4AF37;
+  --brasa:#E8622C;
+  --louro:#6B8F71;
+  --fogo-grego:#3FE0A0;
+  --purpura:#6C4A8C;
+
+  --fonte-titulo:'Cinzel', 'Times New Roman', serif;
+  --fonte-texto:'Cormorant Garamond', Georgia, serif;
+  --fonte-ui:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --raio:14px;
+  --raio-p:9px;
+  --sombra-card:0 18px 40px -24px rgba(0,0,0,.9);
+  --transicao:280ms cubic-bezier(0.22,1,0.36,1);
+  --largura:min(1100px, 100% - 2.5rem);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--noite-profunda);
+  color:var(--marmore);
+  font-family:var(--fonte-texto);
+  font-size:clamp(1.02rem,.55vw + .92rem,1.16rem);
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* Fundo: gradiente radial noturno + campo de estrelas */
+#ceu{position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(1100px 720px at 50% -10%, #1B2740 0%, rgba(11,17,32,0) 68%),
+    radial-gradient(760px 520px at 88% 12%, rgba(108,74,140,.30) 0%, rgba(11,17,32,0) 70%),
+    radial-gradient(680px 480px at 6% 88%, rgba(205,127,50,.16) 0%, rgba(11,17,32,0) 72%);
+}
+#estrelas{position:absolute; inset:0; width:100%; height:100%}
+.estrela{fill:var(--marmore); animation-name:cintila; animation-iteration-count:infinite; animation-timing-function:ease-in-out}
+@keyframes cintila{0%,100%{opacity:.18}50%{opacity:.85}}
+
+/* Granulado sutil e textura de pergaminho */
+#grao{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.055; mix-blend-mode:overlay}
+
+.envelope{position:relative; z-index:2}
+
+/* ============================================================
+   TIPOGRAFIA
+   ============================================================ */
+h1,h2,h3,h4{font-family:var(--fonte-titulo); font-weight:600; margin:0 0 .5em; line-height:1.15}
+h1{font-size:clamp(1.75rem,5vw,3.25rem); letter-spacing:.08em; text-transform:uppercase}
+h2{font-size:clamp(1.35rem,3.2vw,2.1rem); letter-spacing:.06em}
+h3{font-size:clamp(1.08rem,2vw,1.35rem); letter-spacing:.05em}
+p{margin:0 0 1em}
+.sobrancelha{font-family:var(--fonte-ui); font-size:.72rem; font-weight:600; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--bronze)}
+.suave{color:var(--marmore-suave)}
+.mini{font-family:var(--fonte-ui); font-size:.8rem; line-height:1.55; color:var(--marmore-suave)}
+.tabular{font-variant-numeric:tabular-nums}
+
+/* ============================================================
+   ESTRUTURA
+   ============================================================ */
+.cabecalho{position:relative; width:var(--largura); margin:0 auto; padding:1.1rem 0 .4rem;
+  display:flex; align-items:center; justify-content:space-between; gap:1rem}
+.marca{display:flex; align-items:center; gap:.6rem; font-family:var(--fonte-titulo);
+  font-size:.82rem; letter-spacing:.16em; text-transform:uppercase; color:var(--marmore-suave)}
+.marca svg{width:26px; height:26px; flex:none}
+
+.palco{width:var(--largura); margin:0 auto; padding:1rem 0 4rem; position:relative}
+.tela{display:none}
+.tela.ativa{display:block; animation:entra var(--transicao) both}
+@keyframes entra{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+
+/* Colunas jônicas laterais (apenas telas largas) */
+.coluna{position:fixed; top:0; bottom:0; width:86px; z-index:1; opacity:.5; pointer-events:none}
+.coluna.esq{left:0}
+.coluna.dir{right:0; transform:scaleX(-1)}
+@media (max-width:900px){.coluna{display:none}}
+
+/* Divisória meandro */
+.meandro{width:100%; height:16px; opacity:.35; margin:1.4rem 0; color:var(--bronze)}
+
+/* ============================================================
+   BOTÕES
+   ============================================================ */
+.btn{font-family:var(--fonte-ui); font-size:.94rem; font-weight:600; letter-spacing:.02em;
+  min-height:48px; padding:.8rem 1.5rem; border-radius:var(--raio-p); cursor:pointer;
+  border:1px solid var(--bronze); background:transparent; color:var(--marmore);
+  transition:background var(--transicao), color var(--transicao), border-color var(--transicao), transform var(--transicao)}
+.btn:hover:not(:disabled){background:rgba(205,127,50,.14); transform:translateY(-1px)}
+.btn:disabled{opacity:.42; cursor:not-allowed}
+.btn-primario{background:linear-gradient(135deg,var(--bronze),var(--ouro)); border-color:var(--ouro);
+  color:#1A1206; box-shadow:0 10px 26px -16px var(--ouro)}
+.btn-primario:hover:not(:disabled){background:linear-gradient(135deg,#DB9145,#E4C053); color:#1A1206}
+.btn-fantasma{border-color:var(--noite-borda); color:var(--marmore-suave)}
+.btn-fantasma:hover:not(:disabled){border-color:var(--bronze); color:var(--marmore)}
+.btn-mini{min-height:40px; padding:.5rem 1rem; font-size:.82rem}
+
+:where(a,button,[tabindex],input,summary):focus-visible{
+  outline:2px solid var(--bronze); outline-offset:3px; border-radius:6px}
+
+/* ============================================================
+   ABERTURA
+   ============================================================ */
+.abertura{text-align:center; padding:clamp(1.5rem,6vw,4rem) 0 1rem; max-width:760px; margin:0 auto}
+.abertura .selo{width:clamp(96px,18vw,132px); height:auto; margin:0 auto 1.4rem; display:block; color:var(--ouro)}
+.abertura .lead{font-size:clamp(1.1rem,2.2vw,1.35rem); color:var(--marmore-suave); font-style:italic}
+.ficha{display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin:1.6rem 0 2rem}
+.ficha span{font-family:var(--fonte-ui); font-size:.76rem; letter-spacing:.08em; text-transform:uppercase;
+  border:1px solid var(--noite-borda); border-radius:999px; padding:.42rem .9rem; color:var(--marmore-suave);
+  background:rgba(19,28,46,.6)}
+.aviso{max-width:640px; margin:2rem auto 0; font-family:var(--fonte-ui); font-size:.8rem; line-height:1.6;
+  color:var(--marmore-suave); border-top:1px solid var(--noite-borda); padding-top:1rem}
+
+/* ============================================================
+   PROGRESSO
+   ============================================================ */
+.barra-topo{position:sticky; top:0; z-index:20; background:linear-gradient(180deg,rgba(11,17,32,.97),rgba(11,17,32,.72));
+  backdrop-filter:blur(6px); padding:.7rem 0 .6rem; margin-bottom:1.2rem;
+  border-bottom:1px solid var(--noite-borda)}
+.barra-topo .interno{width:100%; display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  font-family:var(--fonte-ui); font-size:.76rem; letter-spacing:.1em; text-transform:uppercase; color:var(--marmore-suave)}
+.trilho{height:3px; border-radius:2px; background:var(--noite-borda); margin-top:.55rem; overflow:hidden}
+.trilho i{display:block; height:100%; width:0; border-radius:2px;
+  background:linear-gradient(90deg,var(--bronze),var(--ouro)); transition:width var(--transicao)}
+
+/* ============================================================
+   CARTÃO DE PERGUNTA
+   ============================================================ */
+.pergunta.entrando{animation:entra var(--transicao) both}
+.pergunta{background:linear-gradient(180deg,var(--noite-elevada),#101828);
+  border:1px solid var(--noite-borda); border-radius:var(--raio); padding:clamp(1.1rem,3.2vw,2rem);
+  box-shadow:var(--sombra-card); max-width:840px; margin:0 auto}
+.pergunta .enunciado{font-size:clamp(1.15rem,2.4vw,1.5rem); line-height:1.45; margin:.5rem 0 1.3rem}
+.cena{font-style:italic; color:var(--marmore-suave); border-left:2px solid var(--bronze);
+  padding-left:1rem; margin:.5rem 0 1.3rem; font-size:clamp(1.05rem,2.1vw,1.28rem); line-height:1.5}
+
+.opcoes{display:grid; gap:.6rem; margin:0; padding:0; list-style:none}
+.opcoes.duas-colunas{grid-template-columns:1fr}
+@media (min-width:760px){.opcoes.duas-colunas{grid-template-columns:1fr 1fr}}
+
+.opcao{position:relative; display:flex; align-items:center; gap:.85rem; width:100%; text-align:left;
+  min-height:52px; padding:.85rem 1rem; border-radius:var(--raio-p); cursor:pointer;
+  border:1px solid var(--noite-borda); background:rgba(11,17,32,.55); color:var(--marmore);
+  font-family:var(--fonte-texto); font-size:1.04rem; line-height:1.4;
+  transition:border-color var(--transicao), background var(--transicao), transform var(--transicao), box-shadow var(--transicao)}
+.opcao:hover{border-color:var(--bronze); transform:translateY(-1px); box-shadow:inset 0 0 22px -10px var(--bronze)}
+.opcao[aria-checked="true"]{border-color:var(--ouro); background:rgba(212,175,55,.10);
+  box-shadow:inset 0 0 30px -14px var(--ouro), 0 6px 18px -14px var(--ouro)}
+.opcao .marca-sel{flex:none; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--marmore-suave);
+  display:grid; place-items:center; transition:border-color var(--transicao)}
+.opcao[aria-checked="true"] .marca-sel{border-color:var(--ouro)}
+.opcao[aria-checked="true"] .marca-sel::after{content:""; width:10px; height:10px; border-radius:50%; background:var(--ouro)}
+.opcao .letra{font-family:var(--fonte-ui); font-size:.7rem; letter-spacing:.14em; color:var(--bronze); flex:none}
+
+/* Likert */
+.likert{display:grid; gap:.5rem}
+@media (min-width:820px){.likert{grid-template-columns:repeat(5,1fr); align-items:stretch}}
+.likert .opcao{justify-content:flex-start}
+@media (min-width:820px){
+  .likert .opcao{flex-direction:column; justify-content:center; text-align:center; gap:.5rem; padding:1rem .5rem}
+  .likert .opcao span.rot{font-family:var(--fonte-ui); font-size:.8rem; line-height:1.3}
+}
+.escala-ancoras{display:flex; justify-content:space-between; font-family:var(--fonte-ui); font-size:.72rem;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--marmore-suave); margin-top:.7rem}
+
+/* Cards visuais do bloco E */
+.grade-cards{display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.grade-cards .opcao{flex-direction:column; align-items:flex-start; gap:.7rem; min-height:132px; padding:1rem}
+.grade-cards .opcao svg{width:40px; height:40px; color:var(--bronze); flex:none}
+.grade-cards .opcao[aria-checked="true"] svg{color:var(--ouro)}
+
+/* ============================================================
+   BLOCO C — CRONÔMETRO E ITENS VISUAIS
+   ============================================================ */
+.cabecalho-cronometro{display:flex; align-items:center; gap:1rem; margin-bottom:.4rem}
+.anel{width:62px; height:62px; flex:none}
+.anel circle{fill:none; stroke-width:5; stroke-linecap:round}
+.anel .fundo{stroke:var(--noite-borda)}
+.anel .frente{stroke:var(--bronze); transition:stroke-dashoffset 1s linear, stroke 400ms ease}
+.anel.alerta .frente{stroke:var(--brasa)}
+.anel.critico{animation:pulsa 1s ease-in-out infinite}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.anel text{font-family:var(--fonte-ui); font-size:19px; font-weight:600; fill:var(--marmore); font-variant-numeric:tabular-nums}
+.rotulo-cronometro{font-family:var(--fonte-ui); font-size:.76rem; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--marmore-suave)}
+
+.matriz{display:grid; gap:.5rem; justify-content:center; margin:0 auto 1.3rem}
+.celula{width:clamp(52px,14vw,74px); height:clamp(52px,14vw,74px); border:1px solid var(--noite-borda);
+  border-radius:8px; background:rgba(11,17,32,.6); display:grid; place-items:center; color:var(--marmore)}
+.celula.incognita{border-style:dashed; border-color:var(--bronze); color:var(--bronze)}
+.celula svg{width:76%; height:76%}
+.opcoes-figura{display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem; max-width:520px; margin:0 auto}
+.opcoes-figura .opcao{flex-direction:column; gap:.5rem; align-items:center; justify-content:center;
+  min-height:96px; padding:.7rem .3rem}
+.opcoes-figura .opcao svg{width:clamp(40px,11vw,56px); height:clamp(40px,11vw,56px)}
+.sequencia{display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin:0 0 1.4rem}
+.sequencia b{font-family:var(--fonte-ui); font-variant-numeric:tabular-nums; font-size:clamp(1.1rem,3.4vw,1.5rem);
+  font-weight:600; border:1px solid var(--noite-borda); border-radius:8px; padding:.55rem .85rem;
+  background:rgba(11,17,32,.6); min-width:56px; text-align:center}
+.sequencia b.incognita{border-color:var(--bronze); border-style:dashed; color:var(--bronze)}
+
+/* ============================================================
+   NAVEGAÇÃO
+   ============================================================ */
+.navegacao{display:flex; align-items:center; justify-content:space-between; gap:.8rem;
+  max-width:840px; margin:1.3rem auto 0}
+
+/* ============================================================
+   TRANSIÇÃO E CÁLCULO
+   ============================================================ */
+.portal{text-align:center; max-width:660px; margin:clamp(2rem,10vh,5rem) auto; padding:0 .5rem}
+.portal .num{font-family:var(--fonte-titulo); font-size:clamp(3rem,12vw,6rem); color:var(--bronze); opacity:.32; line-height:1}
+.portal .frase{font-size:clamp(1.1rem,2.4vw,1.4rem); font-style:italic; color:var(--marmore-suave)}
+.reivindicacao{width:170px; height:170px; margin:0 auto 1.5rem; color:var(--ouro)}
+.reivindicacao .halo{animation:brilha 2.4s ease-in-out infinite}
+@keyframes brilha{0%,100%{opacity:.25; transform:scale(.94)}50%{opacity:.9; transform:scale(1.06)}}
+
+/* ============================================================
+   RESULTADO
+   ============================================================ */
+.revelacao{text-align:center; padding:1rem 0 .5rem}
+.revelacao .emblema-grande{width:clamp(96px,22vw,140px); height:clamp(96px,22vw,140px); color:var(--ouro); margin-bottom:.8rem}
+.revelacao .claim{font-family:var(--fonte-ui); font-size:.78rem; letter-spacing:.2em; text-transform:uppercase; color:var(--bronze)}
+.afinidade{font-family:var(--fonte-titulo); font-size:clamp(2.4rem,9vw,4rem); color:var(--ouro); line-height:1;
+  font-variant-numeric:tabular-nums}
+
+.painel{background:linear-gradient(180deg,var(--noite-elevada),#101828); border:1px solid var(--noite-borda);
+  border-radius:var(--raio); padding:clamp(1.1rem,3vw,1.9rem); margin:1.1rem 0; box-shadow:var(--sombra-card)}
+.retrato p{font-size:clamp(1.06rem,1.9vw,1.2rem)}
+.grade-2{display:grid; gap:1.1rem}
+@media (min-width:900px){.grade-2{grid-template-columns:1.05fr .95fr; align-items:start}}
+
+.radar{width:100%; height:auto; display:block}
+.radar .malha{stroke:var(--noite-borda); fill:none}
+.radar .eixo{stroke:var(--noite-borda)}
+.radar .usuario{fill:rgba(212,175,55,.18); stroke:var(--ouro); stroke-width:2; stroke-linejoin:round}
+.radar .ideal{fill:none; stroke:var(--marmore-suave); stroke-width:1.6; stroke-dasharray:5 4}
+.radar .rotulo{font-family:var(--fonte-ui); font-size:9.5px; fill:var(--marmore-suave)}
+.legenda{display:flex; flex-wrap:wrap; gap:1rem; font-family:var(--fonte-ui); font-size:.78rem; color:var(--marmore-suave); margin-top:.6rem}
+.legenda i{display:inline-block; width:22px; height:0; border-top:2px solid var(--ouro); margin-right:.4rem; vertical-align:middle}
+.legenda .tracejado{border-top:2px dashed var(--marmore-suave)}
+
+.linha-rank{display:grid; grid-template-columns:26px 1fr auto; align-items:center; gap:.7rem; padding:.42rem 0;
+  font-family:var(--fonte-ui); font-size:.86rem}
+.linha-rank .nome{display:flex; align-items:center; gap:.5rem; min-width:0}
+.linha-rank .nome span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.linha-rank svg.emb{width:20px; height:20px; color:var(--bronze); flex:none}
+.linha-rank .val{font-variant-numeric:tabular-nums; color:var(--marmore-suave)}
+.linha-rank .pos{color:var(--bronze); font-size:.76rem; letter-spacing:.08em}
+.barra-rank{height:7px; border-radius:4px; background:var(--noite-borda); overflow:hidden}
+.barra-rank i{display:block; height:100%; background:linear-gradient(90deg,var(--bronze),var(--ouro))}
+.linha-rank.destaque .barra-rank i{background:linear-gradient(90deg,var(--ouro),#F0DA86)}
+
+.itens-tematicos{display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.item-tema{border:1px solid var(--noite-borda); border-radius:var(--raio-p); padding:.85rem 1rem; background:rgba(11,17,32,.5)}
+.item-tema b{display:block; font-family:var(--fonte-ui); font-size:.7rem; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--bronze); margin-bottom:.3rem; font-weight:600}
+
+details.bloco-dobra{border:1px solid var(--noite-borda); border-radius:var(--raio-p); padding:.2rem .9rem; margin:.7rem 0;
+  background:rgba(11,17,32,.4)}
+details.bloco-dobra > summary{cursor:pointer; padding:.8rem 0; font-family:var(--fonte-ui); font-size:.86rem;
+  font-weight:600; letter-spacing:.05em; color:var(--marmore); list-style:none; display:flex; justify-content:space-between; gap:1rem}
+details.bloco-dobra > summary::-webkit-details-marker{display:none}
+details.bloco-dobra > summary::after{content:"+"; color:var(--bronze); font-size:1.1rem; line-height:1}
+details.bloco-dobra[open] > summary::after{content:"–"}
+
+table.dados{width:100%; border-collapse:collapse; font-family:var(--fonte-ui); font-size:.83rem; margin-bottom:.9rem}
+table.dados th,table.dados td{text-align:left; padding:.45rem .5rem; border-bottom:1px solid var(--noite-borda)}
+table.dados th{color:var(--bronze); font-weight:600; letter-spacing:.06em; font-size:.72rem; text-transform:uppercase}
+table.dados td.num{text-align:right; font-variant-numeric:tabular-nums; color:var(--marmore-suave)}
+
+.acoes{display:flex; flex-wrap:wrap; gap:.7rem; margin:1.4rem 0}
+.rodape{border-top:1px solid var(--noite-borda); margin-top:2.5rem; padding:1.4rem 0 3rem;
+  font-family:var(--fonte-ui); font-size:.78rem; line-height:1.65; color:var(--marmore-suave)}
+.rodape p{margin:0 0 .6rem}
+
+/* ============================================================
+   ENCICLOPÉDIA (sobreposição)
+   ============================================================ */
+.sobreposicao{position:fixed; inset:0; z-index:60; background:rgba(6,10,20,.86); backdrop-filter:blur(5px);
+  overflow-y:auto; padding:1.2rem; display:none}
+.sobreposicao.ativa{display:block; animation:entra var(--transicao) both}
+.folha{width:min(880px,100%); margin:0 auto; background:linear-gradient(180deg,var(--noite-elevada),#0E1626);
+  border:1px solid var(--noite-borda); border-radius:var(--raio); padding:clamp(1.1rem,3vw,2rem); position:relative}
+.fechar{position:absolute; top:.8rem; right:.8rem}
+.lista-cabanas{display:grid; gap:.8rem; grid-template-columns:1fr}
+@media (min-width:700px){.lista-cabanas{grid-template-columns:1fr 1fr}}
+.cabana-verbete{display:flex; gap:.85rem; border:1px solid var(--noite-borda); border-radius:var(--raio-p); padding:.9rem}
+.cabana-verbete svg{width:34px; height:34px; color:var(--bronze); flex:none; margin-top:.2rem}
+.cabana-verbete h4{margin:0 0 .25rem; font-size:.98rem; letter-spacing:.05em}
+.cabana-verbete p{margin:0; font-size:.96rem; line-height:1.45; color:var(--marmore-suave)}
+.cabana-verbete.inelegivel{border-color:var(--purpura); background:rgba(108,74,140,.10)}
+.cabana-verbete.inelegivel svg{color:var(--purpura)}
+.etiqueta{display:inline-block; font-family:var(--fonte-ui); font-size:.62rem; letter-spacing:.14em;
+  text-transform:uppercase; border:1px solid var(--purpura); color:#C4A6E0; border-radius:999px; padding:.14rem .5rem; margin-left:.4rem}
+
+.so-leitor{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+.caixa-copia{width:100%; min-height:150px; background:var(--noite-profunda); color:var(--marmore);
+  border:1px solid var(--bronze); border-radius:var(--raio-p); padding:.8rem; font-family:var(--fonte-ui); font-size:.8rem;
+  margin-top:.6rem; display:none}
+.caixa-copia.visivel{display:block}
+
+/* ============================================================
+   MOVIMENTO REDUZIDO
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important;
+    transition-duration:120ms !important; scroll-behavior:auto !important}
+  .estrela{animation:none !important; opacity:.5}
+  .anel.critico{animation:none !important}
+  .reivindicacao .halo{animation:none !important; opacity:.8}
+}
+</style>
+</head>
+<body>
+<div id="ceu" aria-hidden="true">
+  <svg id="estrelas" preserveAspectRatio="none" viewBox="0 0 1000 1000"></svg>
+</div>
+<svg id="grao" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <filter id="ruido"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/></filter>
+  <rect width="100%" height="100%" filter="url(#ruido)"/>
+</svg>
+
+<!-- Colunas jônicas laterais -->
+<svg class="coluna esq" viewBox="0 0 86 600" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="grad-col" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#CD7F32" stop-opacity="0"/>
+      <stop offset="1" stop-color="#CD7F32" stop-opacity=".55"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#grad-col)" fill="none" stroke-width="1.1">
+    <line x1="30" y1="0" x2="30" y2="600"/><line x1="42" y1="0" x2="42" y2="600"/>
+    <line x1="54" y1="0" x2="54" y2="600"/><line x1="66" y1="0" x2="66" y2="600"/>
+    <line x1="18" y1="0" x2="80" y2="0"/><line x1="18" y1="600" x2="80" y2="600"/>
+  </g>
+</svg>
+<svg class="coluna dir" viewBox="0 0 86 600" preserveAspectRatio="none" aria-hidden="true">
+  <g stroke="url(#grad-col)" fill="none" stroke-width="1.1">
+    <line x1="30" y1="0" x2="30" y2="600"/><line x1="42" y1="0" x2="42" y2="600"/>
+    <line x1="54" y1="0" x2="54" y2="600"/><line x1="66" y1="0" x2="66" y2="600"/>
+    <line x1="18" y1="0" x2="80" y2="0"/><line x1="18" y1="600" x2="80" y2="600"/>
+  </g>
+</svg>
+
+<div class="envelope">
+  <header class="cabecalho">
+    <div class="marca">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 52 32 12l24 40Z"/><path d="M20 52 32 30l12 22"/>
+      </svg>
+      <span>Morro Meio-Sangue</span>
+    </div>
+    <button class="btn btn-fantasma btn-mini" id="btn-enciclopedia" type="button">Enciclopédia das cabanas</button>
+  </header>
+
+  <main class="palco" id="palco">
+
+    <!-- ===================== TELA: ABERTURA ===================== -->
+    <section class="tela ativa" id="tela-abertura" aria-labelledby="titulo-abertura">
+      <div class="abertura">
+        <svg class="selo" viewBox="0 0 120 120" role="img" aria-label="Selo do acampamento: um pinheiro sobre o morro, guardado por um velocino">
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="60" cy="60" r="52" opacity=".45"/>
+            <circle cx="60" cy="60" r="44" opacity=".25"/>
+            <path d="M60 24 46 52h9L42 78h36L65 52h9Z"/>
+            <path d="M56 78h8v14h-8z"/>
+            <path d="M30 96q30 12 60 0"/>
+          </g>
+        </svg>
+        <p class="sobrancelha">Teste multidimensional &middot; 58 itens</p>
+        <h1 id="titulo-abertura">Qual é a sua cabana?</h1>
+        <p class="lead">A fronteira do acampamento reconhece quem chega. Responda com honestidade
+          e o símbolo certo acende sobre a sua cabeça.</p>
+        <div class="ficha">
+          <span>10 a 15 minutos</span><span>5 blocos</span><span>18 cabanas elegíveis</span><span>Um bloco cronometrado</span>
+        </div>
+        <button class="btn btn-primario" id="btn-comecar" type="button">Atravessar o Morro Meio-Sangue</button>
+        <p class="aviso">Isto é entretenimento. O teste combina itens de personalidade, preferências,
+          raciocínio e escolhas narrativas para estimar afinidade temática — não é um instrumento
+          psicológico validado nem um teste de QI, e nenhum resultado aqui diz o que você é capaz de fazer.
+          Projeto de fã, sem vínculo com o autor ou com as editoras.</p>
+      </div>
+    </section>
+
+    <!-- ===================== TELA: TRANSIÇÃO DE BLOCO ===================== -->
+    <section class="tela" id="tela-portal" aria-labelledby="portal-titulo">
+      <div class="portal">
+        <p class="num" id="portal-num" aria-hidden="true">I</p>
+        <p class="sobrancelha" id="portal-etiqueta">Bloco</p>
+        <h2 id="portal-titulo">Título do bloco</h2>
+        <p class="frase" id="portal-frase">Frase temática do bloco.</p>
+        <p class="mini" id="portal-instrucao">Instruções do bloco.</p>
+        <button class="btn btn-primario" id="btn-portal" type="button">Começar</button>
+      </div>
+    </section>
+
+    <!-- ===================== TELA: TESTE ===================== -->
+    <section class="tela" id="tela-teste" aria-labelledby="rotulo-progresso">
+      <div class="barra-topo">
+        <div class="interno">
+          <span id="rotulo-progresso">Bloco — 1 de 20</span>
+          <span id="rotulo-restante" class="tabular">57 restantes</span>
+        </div>
+        <div class="trilho"><i id="preenchimento"></i></div>
+      </div>
+
+      <div class="pergunta" id="cartao-pergunta">
+        <div id="area-cronometro" hidden>
+          <div class="cabecalho-cronometro">
+            <svg class="anel" id="anel" viewBox="0 0 70 70" aria-hidden="true">
+              <circle class="fundo" cx="35" cy="35" r="29"/>
+              <circle class="frente" id="anel-frente" cx="35" cy="35" r="29"
+                      transform="rotate(-90 35 35)" stroke-dasharray="182.2" stroke-dashoffset="0"/>
+              <text id="anel-num" x="35" y="41" text-anchor="middle">90</text>
+            </svg>
+            <div>
+              <p class="rotulo-cronometro" style="margin:0">Tempo do item</p>
+              <p class="mini" style="margin:0" id="texto-cronometro">90 segundos. Ao esgotar, o item avança sozinho.</p>
+            </div>
+          </div>
+          <p class="so-leitor" id="aviso-tempo" role="status" aria-live="assertive"></p>
+        </div>
+
+        <p class="sobrancelha" id="etiqueta-item">Bloco</p>
+        <div id="corpo-item" aria-live="polite"></div>
+      </div>
+
+      <div class="navegacao">
+        <button class="btn btn-fantasma" id="btn-voltar" type="button">Voltar</button>
+        <button class="btn btn-primario" id="btn-avancar" type="button" disabled>Avançar</button>
+      </div>
+      <p class="mini" style="max-width:840px; margin:.9rem auto 0" id="nota-rodape-item"></p>
+    </section>
+
+    <!-- ===================== TELA: CÁLCULO ===================== -->
+    <section class="tela" id="tela-calculo" aria-labelledby="calculo-titulo">
+      <div class="portal">
+        <svg class="reivindicacao" viewBox="0 0 120 120" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle class="halo" cx="60" cy="60" r="40" opacity=".4"/>
+            <circle class="halo" cx="60" cy="60" r="28" opacity=".6" style="animation-delay:.4s"/>
+            <circle class="halo" cx="60" cy="60" r="16" opacity=".9" style="animation-delay:.8s"/>
+            <g stroke-width="2">
+              <line x1="60" y1="8" x2="60" y2="22"/><line x1="60" y1="98" x2="60" y2="112"/>
+              <line x1="8" y1="60" x2="22" y2="60"/><line x1="98" y1="60" x2="112" y2="60"/>
+              <line x1="23" y1="23" x2="33" y2="33"/><line x1="87" y1="87" x2="97" y2="97"/>
+              <line x1="97" y1="23" x2="87" y2="33"/><line x1="33" y1="87" x2="23" y2="97"/>
+            </g>
+          </g>
+        </svg>
+        <h2 id="calculo-titulo">Você está sendo reivindicado</h2>
+        <p class="frase" id="calculo-frase" role="status" aria-live="polite">Comparando o seu vetor com o das dezoito cabanas.</p>
+      </div>
+    </section>
+
+    <!-- ===================== TELA: RESULTADO ===================== -->
+    <section class="tela" id="tela-resultado" aria-labelledby="resultado-titulo" tabindex="-1"></section>
+
+  </main>
+</div>
+
+<!-- ===================== ENCICLOPÉDIA ===================== -->
+<div class="sobreposicao" id="enciclopedia" role="dialog" aria-modal="true" aria-labelledby="enciclopedia-titulo">
+  <div class="folha">
+    <button class="btn btn-fantasma btn-mini fechar" id="btn-fechar-enciclopedia" type="button">Fechar</button>
+    <p class="sobrancelha">As vinte cabanas</p>
+    <h2 id="enciclopedia-titulo">Enciclopédia do acampamento</h2>
+    <p class="suave">As cabanas ficam em U ao redor do campo comum, com a lareira de Héstia no centro.
+      Dezoito delas podem reivindicar você. Duas nunca reivindicam ninguém — e há um motivo para isso.</p>
+    <svg class="meandro" viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 8h20V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v6h20"
+            fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </svg>
+    <div class="lista-cabanas" id="lista-cabanas"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ============================================================================
+   QUAL É A SUA CABANA NO ACAMPAMENTO MEIO-SANGUE?
+   Aplicação de arquivo único. Sem dependências, sem build, sem armazenamento
+   do navegador — todo o estado vive em memória (objeto `estado`, mais abaixo).
+
+   ORGANIZAÇÃO DO SCRIPT
+   1. DIMENSOES ........ as 15 dimensões do vetor de traços
+   2. EMBLEMAS ......... 20 ícones SVG (18 elegíveis + Hera e Ártemis)
+   3. CABANAS .......... pesos canônicos, lore, itens temáticos
+   4. RETRATOS ......... texto de resultado de cada cabana
+   5. BLOCO_A..BLOCO_E . banco de itens (58 no total)
+   6. MOTOR ............ pontuação, normalização, cosseno, softmax, desempate
+   7. INTERFACE ........ telas, cronômetro, radar, ranking, enciclopédia
+
+   Tudo o que é conteúdo editável está nas seções 1 a 5. A lógica começa na 6.
+   ============================================================================ */
+
+/* ---------------------------------------------------------------------------
+   1. DIMENSÕES
+   As 15 siglas usadas em todo o sistema. A ordem definida aqui é a ordem dos
+   eixos do gráfico de radar e das colunas da tabela de pesos.
+   --------------------------------------------------------------------------- */
+const DIMENSOES = [
+  { sigla:'LID', nome:'Liderança',    descricao:'Vontade de assumir a frente e responder pelo grupo.' },
+  { sigla:'IND', nome:'Independência',descricao:'Necessidade de agir pelas próprias regras.' },
+  { sigla:'EST', nome:'Estratégia',   descricao:'Prazer em analisar, planejar e antecipar.' },
+  { sigla:'AGR', nome:'Combatividade',descricao:'Disposição a encarar o confronto de frente.' },
+  { sigla:'EMP', nome:'Empatia',      descricao:'Atenção ao estado emocional dos outros.' },
+  { sigla:'SOC', nome:'Sociabilidade',descricao:'Energia e desenvoltura no convívio.' },
+  { sigla:'CRI', nome:'Criatividade', descricao:'Impulso de criar, imaginar e expressar.' },
+  { sigla:'PRA', nome:'Praticidade',  descricao:'Facilidade com o concreto e com as mãos.' },
+  { sigla:'JUS', nome:'Justiça',      descricao:'Sensibilidade a desequilíbrios e privilégios.' },
+  { sigla:'RIS', nome:'Risco',        descricao:'Tolerância ao acaso e ao improviso.' },
+  { sigla:'MIS', nome:'Mistério',     descricao:'Atração pelo oculto e pelo não explicado.' },
+  { sigla:'NAT', nome:'Natureza',     descricao:'Paciência com ritmos lentos e ciclos.' },
+  { sigla:'DIS', nome:'Disciplina',   descricao:'Rigor, método e acabamento.' },
+  { sigla:'OTI', nome:'Otimismo',     descricao:'Energia clara e recuperação rápida.' },
+  { sigla:'LOG', nome:'Aptidão lógica',descricao:'Desempenho na prova de estratégia (medida recreativa).' }
+];
+const SIGLAS = DIMENSOES.map(d => d.sigla);
+
+/* ---------------------------------------------------------------------------
+   2. EMBLEMAS
+   Todos desenhados no mesmo sistema: caixa 64x64, traço 2, pontas e junções
+   arredondadas, sem preenchimento. Isso garante consistência visual entre os
+   vinte ícones em qualquer tamanho.
+   --------------------------------------------------------------------------- */
+const EMBLEMAS = {
+  zeus:     '<path d="M37 6 19 36h12l-4 22 18-30H33l4-22Z"/>',
+  hera:     '<path d="M32 58V32"/><path d="M32 32c-10 0-18-7-18-14S22 5 32 5s18 6 18 13-8 14-18 14Z"/><circle cx="32" cy="18" r="5"/>',
+  poseidon: '<path d="M16 26V15l4-7"/><path d="M48 26V15l-4-7"/><path d="M32 26V12"/><path d="M27 16l5-8 5 8"/><path d="M14 26h36"/><path d="M32 26v32"/><path d="M26 36h12"/>',
+  demeter:  '<path d="M32 56V14"/><path d="M32 14c-3-4-3-9 0-13 3 4 3 9 0 13Z"/><path d="M32 26c-6-1-9-5-9-10 5 0 9 4 9 10Z"/><path d="M32 26c6-1 9-5 9-10-5 0-9 4-9 10Z"/><path d="M32 36c-6-1-9-5-9-10 5 0 9 4 9 10Z"/><path d="M32 36c6-1 9-5 9-10-5 0-9 4-9 10Z"/><path d="M32 46c-6-1-9-5-9-10 5 0 9 4 9 10Z"/><path d="M32 46c6-1 9-5 9-10-5 0-9 4-9 10Z"/>',
+  ares:     '<path d="M32 58V26"/><path d="M32 6 24 24h16Z"/><path d="M22 30h20"/><path d="M24 36c-8 2-12 8-12 15"/><path d="M40 36c8 2 12 8 12 15"/>',
+  atena:    '<path d="M32 11c-10 0-18 8-18 18v7c0 10 8 18 18 18s18-8 18-18v-7c0-10-8-18-18-18Z"/><circle cx="25" cy="29" r="5"/><circle cx="39" cy="29" r="5"/><path d="M32 36l-3 6h6Z"/><path d="M16 16l6 6"/><path d="M48 16l-6 6"/>',
+  apolo:    '<circle cx="32" cy="16" r="7"/><path d="M32 4V1"/><path d="M32 31v-3"/><path d="M20 16h-3"/><path d="M47 16h-3"/><path d="M23 7l-2-2"/><path d="M43 27l-2-2"/><path d="M41 7l2-2"/><path d="M21 27l2-2"/><path d="M20 58V44c0-6 5-10 12-10s12 4 12 10v14"/><path d="M18 44h28"/><path d="M26 46v12"/><path d="M32 46v12"/><path d="M38 46v12"/>',
+  artemis:  '<path d="M40 8a24 24 0 1 0 0 48 28 28 0 0 1 0-48Z"/><path d="M22 32h30"/><path d="M45 26l7 6-7 6"/>',
+  hefesto:  '<circle cx="32" cy="15" r="7"/><path d="M32 4v-2"/><path d="M32 30v-2"/><path d="M19 15h-2"/><path d="M47 15h-2"/><path d="M23 6l-1-1"/><path d="M42 25l-1-1"/><path d="M42 6l1-1"/><path d="M22 25l1-1"/><path d="M12 36h40l-8 8H20Z"/><path d="M28 44h8v8h8v4H20v-4h8Z"/>',
+  afrodite: '<circle cx="32" cy="24" r="13"/><path d="M32 37v18"/><path d="M24 47h16"/><path d="M25 26c4-7 11-9 15-6-3 7-9 10-15 6Z"/>',
+  hermes:   '<path d="M32 58V16"/><circle cx="32" cy="11" r="4"/><path d="M32 20c-4-5-11-7-17-6 3 6 10 9 17 6Z"/><path d="M32 20c4-5 11-7 17-6-3 6-10 9-17 6Z"/><path d="M32 28c-8 2-8 8 0 10s8 8 0 10"/><path d="M32 28c8 2 8 8 0 10s-8 8 0 10"/>',
+  dioniso:  '<path d="M32 58V28"/><path d="M32 28c-5-5-5-12 0-17 5 5 5 12 0 17Z"/><path d="M32 40c-6-4-12-3-15 2"/><circle cx="16" cy="44" r="4"/><circle cx="25" cy="44" r="4"/><circle cx="20" cy="51" r="4"/><circle cx="29" cy="51" r="4"/>',
+  hades:    '<path d="M18 54V36c0-8 6-15 14-15s14 7 14 15v18"/><path d="M22 38h8"/><path d="M34 38h8"/><path d="M32 36v18"/><path d="M32 17c6-6 4-11 0-15-4 4-6 9 0 15Z"/>',
+  iris:     '<path d="M8 48a24 24 0 0 1 48 0"/><path d="M17 48a15 15 0 0 1 30 0"/><path d="M26 48a6 6 0 0 1 12 0"/><path d="M4 52h12"/><path d="M48 52h12"/>',
+  hipnos:   '<path d="M32 34c-7 0-13-5-13-11 0-5 6-9 13-9s13 4 13 9c0 6-6 11-13 11Z"/><circle cx="32" cy="23" r="4"/><path d="M32 34c1 11-3 16-10 20"/><path d="M25 48c-6 1-10-2-11-7 6-2 10 1 11 7Z"/>',
+  nemesis:  '<path d="M32 54V16"/><circle cx="32" cy="12" r="3"/><path d="M22 56h20"/><path d="M12 22h40"/><path d="M12 22v6"/><path d="M52 22v6"/><path d="M4 28h16l-8 9Z"/><path d="M44 28h16l-8 9Z"/>',
+  nike:     '<path d="M54 10C40 14 26 24 16 40c-4 6-6 10-6 14"/><path d="M10 54c9-2 17-6 23-13"/><path d="M22 45c8-2 15-9 20-17"/><path d="M31 36c7-2 13-8 17-16"/>',
+  hebe:     '<path d="M18 18h28c0 13-6 19-14 19s-14-6-14-19Z"/><path d="M32 37v11"/><path d="M24 48h16l4 6H20Z"/><path d="M32 12c3-4 3-7 0-9-3 2-3 5 0 9Z"/>',
+  tique:    '<circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="5"/><path d="M32 10v17"/><path d="M32 37v17"/><path d="M10 32h17"/><path d="M37 32h17"/><path d="M16 16l12 12"/><path d="M36 36l12 12"/><path d="M48 16 36 28"/><path d="M28 36 16 48"/>',
+  hecate:   '<path d="M14 54 42 22"/><path d="M50 54 22 22"/><path d="M42 22c6-3 8-8 5-13-5 3-8 8-5 13Z"/><path d="M22 22c-6-3-8-8-5-13 5 3 8 8 5 13Z"/><path d="M24 44l16-18"/>'
+};
+
+/* Envolve o conteúdo de um emblema em um SVG completo.
+   `rotulo` vazio produz um ícone decorativo (aria-hidden). */
+function svgEmblema(chave, classe, rotulo){
+  const conteudo = EMBLEMAS[chave] || '';
+  const acess = rotulo
+    ? 'role="img" aria-label="' + rotulo + '"'
+    : 'aria-hidden="true"';
+  return '<svg class="' + (classe || '') + '" viewBox="0 0 64 64" ' + acess +
+         ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+         conteudo + '</svg>';
+}
+
+/* ---------------------------------------------------------------------------
+   3. CABANAS
+   `pesos` reproduz exatamente a tabela canônica do projeto (escala 0 a 5).
+   Ordem das siglas: LID IND EST AGR EMP SOC CRI PRA JUS RIS MIS NAT DIS OTI LOG
+   Hera (2) e Ártemis (8) entram apenas na enciclopédia: `elegivel:false`.
+   --------------------------------------------------------------------------- */
+function p(LID,IND,EST,AGR,EMP,SOC,CRI,PRA,JUS,RIS,MIS,NAT,DIS,OTI,LOG){
+  return {LID,IND,EST,AGR,EMP,SOC,CRI,PRA,JUS,RIS,MIS,NAT,DIS,OTI,LOG};
+}
+
+const CABANAS = [
+  { num:1, chave:'zeus', nome:'Zeus', divindade:'Zeus', elegivel:true,
+    pesos:p(5,3,3,3,1,3,1,1,3,2,1,1,4,2,3),
+    verbete:'Branca, alta, de colunas e ferragens pesadas. Filhos raros por causa do pacto entre os Três Grandes. Presença de comando, responsabilidade que pesa nos ombros e uma solidão que vem junto com o posto.',
+    arma:'Lança longa de bronze celestial, para manter o inimigo à distância que você escolher.',
+    missao:'Levar de volta um símbolo de poder roubado, com meio Olimpo esperando você falhar.',
+    rival:6, frase:'Quem decide leva a culpa junto — e você decide mesmo assim.' },
+
+  { num:2, chave:'hera', nome:'Hera', divindade:'Hera', elegivel:false,
+    verbete:'Honorária e sempre vazia, mantida acesa por dever. Hera é a deusa do casamento e não tem filhos semideuses, então a cabana existe como cortesia — nunca como destino de ninguém.' },
+
+  { num:3, chave:'poseidon', nome:'Poseidon', divindade:'Poseidon', elegivel:true,
+    pesos:p(3,5,2,3,4,2,2,2,3,4,2,4,1,3,2),
+    verbete:'Pedra cinzenta com conchas incrustadas e cheiro de maresia. Quase sempre vazia. Lealdade feroz aos amigos, impulso antes do plano e uma bússola moral que não pede licença à hierarquia.',
+    arma:'Espada de gume curto que volta ao bolso — discreta até a hora exata.',
+    missao:'Atravessar água profunda para resgatar quem todo mundo já deu como perdido.',
+    rival:6, frase:'Você quebra a regra e ainda acerta o certo.' },
+
+  { num:4, chave:'demeter', nome:'Deméter', divindade:'Deméter', elegivel:true,
+    pesos:p(1,2,2,1,4,3,2,3,2,1,1,5,3,3,2),
+    verbete:'Coberta de plantas vivas, telhado de grama, canteiros que não param de crescer. Paciência com processos lentos, cuidado prático e uma teimosia gentil que resiste mais do que grito.',
+    arma:'Foice curta de bronze, ferramenta antes de ser arma.',
+    missao:'Reverter uma terra estéril e descobrir quem a envenenou.',
+    rival:13, frase:'Você não força o broto: você cuida da terra até ele vir.' },
+
+  { num:5, chave:'ares', nome:'Ares', divindade:'Ares', elegivel:true,
+    pesos:p(3,3,2,5,1,3,1,3,3,4,0,1,3,2,2),
+    verbete:'Vermelha, arame farpado, cabeça de javali sobre a porta e barulho a qualquer hora. Coragem direta, competitividade constante, franqueza que às vezes machuca e lealdade absoluta a quem merece.',
+    arma:'Lança pesada com escudo — nada de sutileza, tudo de impacto.',
+    missao:'Segurar uma passagem sozinho enquanto o resto do grupo escapa.',
+    rival:6, frase:'Você prefere a briga honesta ao acordo confortável.' },
+
+  { num:6, chave:'atena', nome:'Atena', divindade:'Atena', elegivel:true,
+    pesos:p(4,3,5,3,2,2,3,3,4,1,3,1,5,2,5),
+    verbete:'Cinza sóbria, coruja esculpida sobre a porta, interior tomado por mapas, maquetes e mesas de trabalho. Raciocínio estratégico, curiosidade que não desliga e a necessidade incômoda de estar certo.',
+    arma:'Faca de bronze celestial e um plano com três alternativas já prontas.',
+    missao:'Decifrar um labirinto que muda de forma enquanto você anda dentro dele.',
+    rival:3, frase:'Você venceu a discussão três jogadas antes de ela começar.' },
+
+  { num:7, chave:'apolo', nome:'Apolo', divindade:'Apolo', elegivel:true,
+    pesos:p(2,2,2,2,4,5,5,1,2,2,2,2,2,5,3),
+    verbete:'Dourada, incomoda de tão brilhante ao meio-dia. Música, poesia, cura e pontaria. Otimismo teatral, talento genuíno e uma necessidade quase física de plateia.',
+    arma:'Arco longo — e o ferimento dos outros tratado depois, por você mesmo.',
+    missao:'Curar uma cidade adoecida por uma praga com causa sobrenatural.',
+    rival:15, frase:'Você entra em cena e o ambiente muda de temperatura.' },
+
+  { num:8, chave:'artemis', nome:'Ártemis', divindade:'Ártemis', elegivel:false,
+    verbete:'Prateada, brilha suave à noite, sempre limpa. Ártemis é virgem e não tem filhos: a cabana abriga as Caçadoras quando elas passam pelo acampamento. Você pode se juntar a elas, mas nunca ser reivindicado por ela.' },
+
+  { num:9, chave:'hefesto', nome:'Hefesto', divindade:'Hefesto', elegivel:true,
+    pesos:p(2,3,4,2,2,1,4,5,2,2,1,2,5,2,4),
+    verbete:'Estrutura industrial, chaminé sempre soltando fumaça, autômatos de guarda que às vezes cumprimentam. Mãos que precisam construir, engenho prático e lealdade demonstrada em objetos, não em discursos.',
+    arma:'Martelo de guerra que você mesmo forjou, com um mecanismo escondido.',
+    missao:'Consertar uma máquina antiga da qual dependem vidas — sem manual.',
+    rival:10, frase:'Você resolve com as mãos o que os outros só sabem debater.' },
+
+  { num:10, chave:'afrodite', nome:'Afrodite', divindade:'Afrodite', elegivel:true,
+    pesos:p(2,2,2,1,5,5,4,1,2,2,2,2,2,4,2),
+    verbete:'Elegante, tons pastel, perfume que se anuncia antes da porta. Leitura precisa de pessoas, inteligência emocional afiada e a vantagem permanente de ser subestimado por quem não presta atenção.',
+    arma:'Adaga fina de bronze e a habilidade de ser convincente antes de sacá-la.',
+    missao:'Desfazer uma aliança inimiga por dentro, sem sacar arma nenhuma.',
+    rival:5, frase:'Você lê a sala inteira antes de alguém terminar a primeira frase.' },
+
+  { num:11, chave:'hermes', nome:'Hermes', divindade:'Hermes', elegivel:true,
+    pesos:p(2,4,3,2,3,5,3,3,1,5,2,1,1,4,3),
+    verbete:'Marrom desgastada e sempre superlotada, porque tradicionalmente recebe todo campista ainda não reclamado. Adaptabilidade, lábia, humor e uma generosidade prática com quem acabou de chegar.',
+    arma:'O que estiver por perto na hora — e algo a mais no bolso.',
+    missao:'Entregar um recado impossível atravessando território hostil.',
+    rival:16, frase:'Você entra por qualquer porta, inclusive as que estão trancadas.' },
+
+  { num:12, chave:'dioniso', nome:'Dioniso', divindade:'Dioniso', elegivel:true,
+    pesos:p(2,4,1,2,3,5,4,1,1,4,3,3,0,4,2),
+    verbete:'Coberta de videiras que dão uvas de verdade, mesmo fora de estação. Sociabilidade explosiva, talento para criar clima e unir gente, aversão a regras e uma profundidade escondida sob a festa.',
+    arma:'Tirso — cajado com pinha no topo, mais estranho do que parece.',
+    missao:'Trazer de volta alguém preso na própria mente.',
+    rival:6, frase:'Você junta pessoas que não se juntariam sozinhas.' },
+
+  { num:13, chave:'hades', nome:'Hades', divindade:'Hades', elegivel:true,
+    pesos:p(3,5,3,3,2,0,2,2,3,3,5,1,3,0,3),
+    verbete:'Obsidiana negra, tochas de fogo grego verde, construída tarde demais e por isso mesmo símbolo de uma dívida antiga. Solitário por temperamento e por circunstância, resiliente, leal a pouquíssimos.',
+    arma:'Espada de ferro estígio, que faz mais do que cortar.',
+    missao:'Descer onde ninguém quer descer e voltar com uma resposta.',
+    rival:7, frase:'Você já perdeu coisas suficientes para não temer o escuro.' },
+
+  { num:14, chave:'iris', nome:'Íris', divindade:'Íris', elegivel:true,
+    pesos:p(1,2,1,0,5,4,5,1,3,1,3,4,1,5,2),
+    verbete:'Multicolorida, cheiro de comida orgânica e uma atmosfera de trégua permanente. Comunicação, mediação, sensibilidade estética e uma vontade sincera de que as pessoas se entendam.',
+    arma:'Nenhuma, de preferência — e, se necessário, um bastão para desarmar.',
+    missao:'Levar uma mensagem entre dois lados que se recusam a conversar.',
+    rival:5, frase:'Você traduz gente para gente, que é o trabalho mais difícil que existe.' },
+
+  { num:15, chave:'hipnos', nome:'Hipnos', divindade:'Hipnos', elegivel:true,
+    pesos:p(0,3,2,0,3,1,4,1,1,1,5,2,0,2,2),
+    verbete:'Silenciosa, luz baixa, o galho do rio Lete pingando no canto. Calma quase impossível de abalar, vida interior riquíssima, criatividade de sonho — e uma relação complicada com prazos.',
+    arma:'Um sopro de sono, que resolve a briga sem que ela aconteça.',
+    missao:'Entrar no sonho de alguém para retirar de lá o que o está adoecendo.',
+    rival:17, frase:'Você enxerga dormindo o que os outros não veem acordados.' },
+
+  { num:16, chave:'nemesis', nome:'Nêmesis', divindade:'Nêmesis', elegivel:true,
+    pesos:p(3,4,4,4,2,1,1,2,5,3,2,1,4,1,4),
+    verbete:'Cinza-escura, com rachaduras deliberadas na fachada e uma balança gravada na porta. Senso de justiça afiado, intolerância a privilégio imerecido, torcida automática pelo azarão e memória longa.',
+    arma:'Duas lâminas iguais: uma para o golpe, outra para a conta.',
+    missao:'Derrubar alguém poderoso que se acostumou a nunca pagar por nada.',
+    rival:1, frase:'Você não quer vingança: você quer que a conta feche.' },
+
+  { num:17, chave:'nike', nome:'Nike', divindade:'Nike', elegivel:true,
+    pesos:p(4,2,4,4,1,3,1,2,2,3,0,1,5,3,3),
+    verbete:'Dourada e branca, asas gravadas nas vigas, coroas de louro penduradas como troféus. Disciplina de atleta, energia competitiva constante e uma dificuldade sincera de conviver com a derrota.',
+    arma:'Espada leve e rápida, treinada até virar reflexo.',
+    missao:'Vencer uma prova em que o adversário já começou na frente.',
+    rival:15, frase:'Você já está contando o placar desta frase.' },
+
+  { num:18, chave:'hebe', nome:'Hebe', divindade:'Hebe', elegivel:true,
+    pesos:p(1,2,1,1,4,5,3,2,2,3,1,3,1,5,2),
+    verbete:'Clara e simples, sempre parecendo recém-construída. Energia jovem, entusiasmo real, capacidade rara de recomeçar sem amargura — e, de vez em quando, uma ingenuidade que custa caro.',
+    arma:'Um escudo leve: sua função no grupo é manter todo mundo de pé.',
+    missao:'Devolver a alguém a vontade de tentar outra vez.',
+    rival:16, frase:'Você começa de novo sem cobrar juros de ninguém.' },
+
+  { num:19, chave:'tique', nome:'Tique', divindade:'Tique', elegivel:true,
+    pesos:p(1,3,2,1,2,3,2,2,2,5,3,1,1,4,2),
+    verbete:'Uma roda gravada no chão, que ninguém sabe explicar quando gira. Relação íntima com o acaso, instinto acima de planilha e uma vida que oscila entre sorte extraordinária e azar absurdo.',
+    arma:'Um par de dados de osso — e a espada que estiver mais perto.',
+    missao:'Escolher, no escuro, entre duas portas, sem nenhuma pista.',
+    rival:6, frase:'Você aposta cedo e costuma sair andando.' },
+
+  { num:20, chave:'hecate', nome:'Hécate', divindade:'Hécate', elegivel:true,
+    pesos:p(2,4,5,2,2,2,4,2,2,3,5,3,3,1,4),
+    verbete:'Duas tochas cruzadas na entrada, uma névoa que insiste em ficar no batente. Atração pelo oculto, estudo obsessivo, manipulação de ilusões e uma desconfiança saudável de qualquer verdade óbvia.',
+    arma:'Encantamentos decorados e uma lâmina que você prefere não usar.',
+    missao:'Desfazer uma ilusão que já enganou todo mundo, inclusive você.',
+    rival:6, frase:'Você desconfia da aparência antes de desconfiar da pessoa.' }
+];
+
+const ELEGIVEIS = CABANAS.filter(c => c.elegivel);
+
+/* Popularidade = número de dimensões com peso >= 4 (mínimo 1).
+   Usada na correção de raridade da seção 6. */
+ELEGIVEIS.forEach(c => {
+  c.popularidade = Math.max(1, SIGLAS.filter(s => c.pesos[s] >= 4).length);
+});
+
+/* ---------------------------------------------------------------------------
+   4. RETRATOS
+   Um texto por cabana elegível, escrito em segunda pessoa. Cada um mistura a
+   leitura do vetor de traços com o lore da cabana. Nenhum é molde do outro.
+   A tela de resultado ainda acrescenta um parágrafo gerado a partir das
+   respostas reais da pessoa (ver `paragrafoPessoal`), para que a leitura não
+   dependa só do texto fixo.
+   --------------------------------------------------------------------------- */
+const RETRATOS = {
+1:[
+"Você tomou a frente em quase todo cenário que apresentava um vácuo de decisão, e fez isso sem hesitar entre a alternativa segura e a que colocava o seu nome em jogo. Liderança alta somada a disciplina alta é uma combinação menos comum do que parece: ela não descreve alguém que gosta de mandar, e sim alguém que não consegue assistir a um grupo parado esperando que outra pessoa resolva.",
+"A cabana um é branca, alta, com colunas e ferragens que ninguém precisava ter colocado ali. Foi construída para impressionar, e os raros filhos de Zeus crescem entendendo o prédio como uma expectativa: você responde pelo que der errado, inclusive quando o erro não foi seu. Autoridade, ali, é menos privilégio e mais dívida assumida na frente de todo mundo.",
+"O preço aparece na comparação entre as suas dimensões. A sua empatia ficou abaixo da sua liderança, e isso não significa frieza — significa que decidir rápido exige tratar pessoas como peças por alguns segundos, e alguns desses segundos deixam marca em quem estava do outro lado. Filhos de Zeus costumam perceber isso tarde, quando o grupo já obedece mas parou de discordar em voz alta.",
+"O ajuste é concreto e barato: pergunte antes de decidir, mesmo quando já sabe a resposta. Você não perde autoridade fazendo isso; ganha a informação que a autoridade normalmente afasta. Na Captura da Bandeira, é a diferença entre comandar a formação e vencer com ela."
+],
+3:[
+"Independência foi a sua dimensão mais alta, e ela veio acompanhada de empatia e de apetite a risco. Isso é atípico: a maioria dos perfis muito independentes pontua baixo em cuidado com o outro. O seu faz o contrário. Você contorna regras com frequência, mas quase sempre por causa de alguém, e não para se livrar de alguma coisa.",
+"A cabana três é de pedra cinzenta com conchas incrustadas, tem cheiro de maresia e fica vazia quase o ano inteiro. Isso muda tudo: filhos de Poseidon crescem sem uma tradição pronta para copiar. Aprendem sozinhos, erram sozinhos e acabam construindo um código moral próprio, que raramente coincide com o que está afixado no mural da Casa Grande.",
+"Suas respostas nos cenários mostraram esse padrão duas vezes. Onde havia a opção de agir antes de pedir autorização, você foi nela. Onde havia alguém isolado, você parou. Na sua cabeça essas duas coisas não se contradizem — e é exatamente isso que torna filhos do mar difíceis de enquadrar e ótimos de ter por perto quando o plano desmorona.",
+"O ponto cego é disciplina, a sua nota mais baixa entre as dimensões de execução. Você começa forte e improvisa bem, mas projetos longos perdem a graça antes do fim. A solução no acampamento é sempre a mesma: alguém ao lado que goste da parte chata, normalmente da cabana seis. A rivalidade histórica entre as duas cabanas existe justamente porque, quando vira parceria, funciona bem demais."
+],
+4:[
+"A sua pontuação mais alta foi natureza, seguida de perto por empatia. Juntas, elas descrevem algo específico: você tem paciência com processos que demoram e não confunde demora com fracasso. Onde outras pessoas tratam um problema como algo a ser vencido de uma vez, você trata como algo que precisa de condições certas para se resolver sozinho.",
+"A cabana quatro tem telhado de grama e paredes tomadas por plantas que se recusam a ficar dentro dos canteiros. É a única cabana que muda de aparência a cada estação. Os filhos de Deméter cuidam dos campos de morango do acampamento, e essa tarefa aparentemente sem glória ensina cedo uma lição impopular: nada que importa cresce no seu prazo.",
+"Nos cenários, você escolheu sentar ao lado de quem estava mal em vez de resolver por ele, e preferiu entender a origem de um conflito a punir o responsável. Isso combina com a sua nota moderada em combatividade: você não recua por medo, recua porque brigar quase nunca melhora a colheita. Quem confunde isso com passividade costuma se surpreender com a sua teimosia.",
+"O risco do seu perfil é a lentidão em situações que exigem corte rápido. Nem todo problema é um broto: alguns são praga, e praga se arranca. Uma boa medida prática é definir de antemão um prazo para cada situação que você está deixando amadurecer. Se o prazo vencer sem mudança, você age — e age sem culpa."
+],
+5:[
+"Combatividade foi a sua dimensão dominante, e ela apareceu com apetite a risco logo atrás. Isso significa algo mais preciso do que gostar de briga: você prefere o confronto direto ao desconforto prolongado. Quando uma situação estava travada, você escolheu a opção que resolvia hoje, mesmo sabendo que a conta viria depois.",
+"A cabana cinco é vermelha, cercada de arame farpado, com uma cabeça de javali sobre a porta que ninguém tem coragem de tirar. É barulhenta a qualquer hora e é a mais odiada nos primeiros dias de qualquer campista novo. Também é a que mais aparece quando alguém precisa segurar uma posição sozinho enquanto o resto do grupo atravessa.",
+"A sua franqueza é uma vantagem real e uma armadilha social. Ela poupa tempo, evita mal-entendidos e faz de você a pessoa mais confiável de um grupo em pânico. Ao mesmo tempo, a sua empatia ficou entre as notas mais baixas do seu vetor, e isso aparece na prática como impaciência com quem precisa de mais tempo para chegar onde você já chegou.",
+"Filhos de Ares que amadurecem descobrem que a lealdade deles é mais rara do que a força. Você defende quem respeita, sem calcular custo, e isso vale mais no acampamento do que qualquer resultado de arena. O treino difícil não é o físico: é aprender a distinguir o adversário do inconveniente, porque você trata os dois com a mesma intensidade."
+],
+6:[
+"Estratégia e disciplina foram as suas duas dimensões mais altas, e a sua aptidão lógica acompanhou. Esse conjunto descreve alguém que não separa pensar de resolver: você já vinha montando a estrutura do problema enquanto lia o enunciado. Nos cenários, escolheu sistematicamente a opção que aumentava a informação disponível antes de aumentar a ação.",
+"A cabana seis é cinza, sóbria, com uma coruja esculpida sobre a porta e um interior que parece uma oficina de guerra: mapas, maquetes, prateleiras que dobram de tamanho no meio do verão. Filhos de Atena não recebem respostas prontas da mãe; recebem o hábito de procurá-las, o que é mais útil e infinitamente mais cansativo.",
+"O traço que aparece no seu vetor e costuma pegar filhos de Atena desprevenidos é a distância entre estratégia e empatia. Estar certo e ser ouvido são problemas diferentes, resolvidos com ferramentas diferentes, e o seu treino está muito mais avançado no primeiro. Isso rende discussões vencidas e alianças perdidas, às vezes na mesma tarde.",
+"A recomendação é específica: quando tiver certeza, gaste trinta segundos explicando o caminho em vez de anunciar a conclusão. As pessoas aceitam raciocínio; poucas aceitam veredito. E vale lembrar que a rivalidade antiga com a cabana três não é sobre inteligência — é sobre método. O impulso resolve o que o plano não previu, e o plano segura o que o impulso quebra."
+],
+7:[
+"Sociabilidade, criatividade e otimismo apareceram juntos e altos no seu vetor. Essa combinação é menos comum do que parece, porque criatividade costuma vir com introversão. No seu caso, criar e mostrar são a mesma atividade: uma ideia só fica pronta quando alguém a ouve, e você raramente termina algo em silêncio.",
+"A cabana sete é dourada e, no meio do dia, chega a incomodar de tão brilhante. Ali dentro convivem coisas que parecem não combinar: arco e flecha, instrumentos, remédios e uma quantidade constrangedora de poesia ruim. Filhos de Apolo são bons em cura e bons em pontaria, e essas duas habilidades exigem a mesma coisa — mão firme sob pressão.",
+"A sua empatia alta explica a parte que as pessoas menos associam a essa cabana. Quem cuida de ferimento aprende rápido a notar o que a pessoa não está dizendo. Nos cenários, você tratou o campista isolado como prioridade e escolheu, na discordância com um líder, o caminho que preservava o grupo em vez do que provava o seu ponto.",
+"O risco é a plateia. Otimismo alto associado a necessidade de reconhecimento tende a esconder cansaço até ele virar problema. Um filho de Apolo raramente diz que não está bem, porque o papel no grupo é justamente iluminar. Vale escolher uma pessoa com quem você não precise brilhar — de preferência alguém de temperamento mais silencioso, que note antes de você admitir."
+],
+9:[
+"Praticidade e disciplina foram as suas notas mais altas, com criatividade logo atrás. Esse trio tem um nome fora do acampamento: engenharia. Você não separa a ideia da execução, e a sua forma de entender uma coisa é desmontá-la. Nos cenários, quando havia a opção de examinar o objeto em vez de discutir sobre ele, você foi direto.",
+"A cabana nove parece uma fábrica que caiu no meio de um vale grego: metal, fumaça, ruído de fole e autômatos de guarda que às vezes cumprimentam. Os filhos de Hefesto carregam uma herança emocional pesada, porque o pai deles foi rejeitado antes de ser respeitado, e essa história se repete em pequena escala na vida de quase todos eles.",
+"A sua sociabilidade ficou entre as notas mais baixas, o que não indica dificuldade com pessoas, mas preferência por outro idioma. Você demonstra lealdade construindo coisas: conserta o que quebrou, melhora o que incomoda, aparece com a solução pronta. Quem convive com você aprende a ler isso. Quem não convive costuma achar que você não se importa.",
+"O cuidado necessário é com a obstinação. Persistir em um projeto travado por orgulho é o modo mais comum de um filho de Hefesto perder semanas. Estabeleça um limite antes de começar — número de tentativas, não sensação — e peça ajuda quando ele estourar. A forja mais eficiente do acampamento nunca teve uma pessoa só."
+],
+10:[
+"Empatia e sociabilidade lideraram o seu vetor, com criatividade em seguida. Isso descreve uma habilidade específica e frequentemente subestimada: você lê intenção. Nos cenários com conflito social, escolheu conversar em particular antes de expor, e preferiu negociar termos a recusar ou aceitar de imediato. Isso não é gentileza — é leitura tática de pessoas.",
+"A cabana dez tem tons pastel, espelhos demais e um perfume que chega antes da porta. É a cabana mais subestimada do acampamento, e essa subestimação é literalmente a arma dela. Enquanto todo mundo observa a arena, os filhos de Afrodite observam quem está observando, e é assim que muitas missões foram salvas sem que ninguém sacasse nada.",
+"O contraste dentro do seu vetor é interessante: a sua combatividade ficou baixa, mas a sua influência social é alta. Você não evita o conflito por medo, evita porque o confronto direto entrega informação de graça ao outro lado. É por isso que filhos de Afrodite se saem tão bem em situações que exigem infiltração, mediação ou reconstrução de uma aliança quebrada.",
+"O ponto de atenção é a fronteira entre ler pessoas e administrá-las. A mesma sensibilidade que faz você antecipar a reação alheia pode virar o hábito de moldar todas as suas falas para caber na expectativa dos outros. Uma prática útil: uma vez por semana, diga algo verdadeiro sem embalagem, para alguém que aguente ouvir."
+],
+11:[
+"Sociabilidade e apetite a risco vieram no topo, com independência logo depois. Esse conjunto produz uma habilidade rara: você se adapta rápido a ambientes que ainda não entendeu. Onde a maioria trava esperando informação suficiente, você entra, testa, corrige. A sua nota mais baixa foi disciplina, e as duas coisas são o mesmo traço visto de ângulos diferentes.",
+"A cabana onze vive superlotada, e não por acaso: tradicionalmente ela recebe todo campista ainda não reclamado. Isso deu aos filhos de Hermes uma cultura própria, feita de improviso, hospitalidade prática e um humor que serve de anestesia. Dividir espaço com estranhos indefinidamente ensina a ler gente depressa e a não se apegar a lugar nenhum.",
+"Nos cenários, você escolheu consistentemente as saídas laterais: contornar em vez de enfrentar, negociar em vez de impor, sair pela porta que ninguém estava olhando. Essa é a assinatura da cabana. Também é o motivo pelo qual filhos de Hermes carregam uma fama injusta — ser bom em atalho não é o mesmo que ser desonesto, mas convence pouca gente disso.",
+"O risco do seu perfil é a inquietação. Justiça e disciplina ficaram entre as suas notas mais baixas, o que significa que você tende a decidir pela oportunidade que apareceu, não pelo compromisso que já existia. Vale escolher poucas coisas para tratar como inegociáveis. Filhos de Hermes que fazem isso viram líderes; os que não fazem, viram história de advertência."
+],
+12:[
+"Sociabilidade alta com disciplina baixa e apetite a risco elevado desenha um perfil que a maioria dos testes descreve mal. Você não é desorganizado por descuido: você organiza em torno de pessoas e de momentos, não de tarefas e de horários. Nos cenários, escolheu sistematicamente o que mantinha o grupo inteiro em vez do que mantinha o plano intacto.",
+"A cabana doze é coberta de videiras que dão uvas de verdade fora de estação, e todo campista já tentou explicar isso sem sucesso. Dioniso é o único deus que mora no acampamento, o que faz da cabana um lugar estranho: sob a bagunça há um deus que conhece loucura de perto e leva o assunto muito mais a sério do que aparenta.",
+"O traço que as pessoas não veem no seu vetor é a criatividade combinada com atração pelo mistério. Filhos de Dioniso costumam ter uma vida interior bem mais densa do que a fama sugere, e a sociabilidade funciona em parte como cobertura. É bem possível que você seja a pessoa mais observadora do seu grupo e a última de quem alguém desconfiaria disso.",
+"O cuidado é com o excesso, e não apenas no sentido óbvio. Excesso aqui é fazer de tudo um pouco e não terminar nada, é o clima virando o objetivo. Escolha um projeto por temporada para levar até o fim, mesmo sem plateia. É a coisa que mais rapidamente transforma carisma em autoridade real."
+],
+13:[
+"Independência e atração pelo mistério dominaram o seu vetor, com otimismo e sociabilidade nas posições mais baixas. Antes de qualquer interpretação: isso não é diagnóstico de tristeza. É a assinatura de alguém que processa por dentro, que desconfia de entusiasmo automático e que prefere uma resposta desconfortável a uma boa notícia mal apurada.",
+"A cabana treze é de obsidiana negra e tem tochas de fogo grego verde queimando na entrada. Foi construída tarde, muito depois das outras, e essa construção atrasada é o resumo da história inteira: um lugar reconhecido apenas depois que a ausência dele já tinha custado caro a alguém. Quem mora ali cresce sabendo o que é ser lembrado por último.",
+"Nos cenários, você optou por resolver sozinho o que outros dividiriam e por buscar a explicação antes de buscar apoio. Filhos de Hades desenvolvem uma resistência específica: eles aguentam bem períodos longos sem validação externa, o que os torna eficazes em missões que ninguém quer e ruins em pedir ajuda quando finalmente precisam.",
+"O que vale dizer com clareza é que solidão de temperamento e isolamento são coisas diferentes, e a segunda desgasta. Você não precisa de muitas pessoas, mas precisa de duas ou três que continuem por perto sem exigir explicação. Filhos de Hades que constroem isso costumam se tornar as pessoas mais leais do acampamento inteiro."
+],
+14:[
+"Empatia foi a sua nota mais alta, seguida de otimismo e criatividade, e a sua combatividade ficou no piso da escala. Esse desenho é raro e específico: você resolve conflito reduzindo a temperatura em vez de vencer o embate. Nos cenários, quando havia uma opção de intermediar, você foi nela mais de uma vez, sem hesitar.",
+"A cabana catorze é multicolorida, cheira a comida caseira e mantém uma atmosfera de trégua permanente, o que no meio de um acampamento de treinamento militar é quase uma provocação. Íris é a mensageira que atravessa os dois lados, e os filhos dela herdam essa função: conseguem falar com quem não se fala e traduzir posições que pareciam incompatíveis.",
+"O seu vetor mostra também uma paciência acima da média, o que sustenta a mediação na prática. Ninguém aguenta ouvir dois lados sem essa paciência. Some a isso a criatividade alta e você tem alguém que não apenas acalma, mas propõe a terceira saída que ninguém tinha imaginado — que é a única coisa que costuma encerrar briga de verdade.",
+"O cuidado é o clássico de quem media: absorver o conflito dos outros e ficar sem lugar para colocar o próprio. Combatividade baixa não significa que você não se irrita; significa que você não descarrega. Encontre um canal — arte, corrida, uma conversa franca por semana. E aceite que algumas disputas não têm ponto de encontro, e que reconhecer isso também é mediação."
+],
+15:[
+"Atração pelo mistério e criatividade lideraram, enquanto liderança, disciplina e combatividade ficaram no fim do seu vetor. Traduzindo: você vive uma vida interior muito ativa e sente pouquíssima necessidade de disputar espaço externo. Isso torna o seu perfil difícil de medir em qualquer teste feito para ambientes competitivos, incluindo este.",
+"A cabana quinze é a mais silenciosa do acampamento. A luz é baixa, há um galho do rio Lete pingando num canto e ninguém ali tem pressa de nada. Filhos de Hipnos são conhecidos por dormir demais e subestimados justamente por isso, porque o dom da cabana não é sono: é acesso ao que acontece dentro da cabeça das pessoas.",
+"Nos cenários, você preferiu observar antes de agir e escolheu, mais de uma vez, o caminho que não exigia confronto imediato. Isso combina com a sua calma alta, que é um recurso real: pessoas assim seguram grupos em pânico sem levantar a voz. Em uma crise, você é o único que ainda consegue pensar em ordem.",
+"O custo é urgência. Disciplina baixa somada a paciência alta produz procrastinação de qualidade excepcional, do tipo que se justifica bem. O ajuste que funciona não é tentar virar uma pessoa metódica: é reduzir a escala. Uma tarefa por dia, com hora marcada, e nada além disso. Filhos de Hipnos rendem muito quando o mundo para de exigir ritmo alheio deles."
+],
+16:[
+"Justiça foi a sua dimensão mais alta, acompanhada de independência, combatividade e estratégia. Essa é uma combinação incomum e, francamente, incômoda para quem está por perto: você percebe desequilíbrio antes dos outros e não consegue simplesmente registrar e seguir em frente. A ofensa fica anotada, e a anotação não vence prazo.",
+"A cabana dezesseis é cinza-escura, com rachaduras propositais na fachada e uma balança gravada na porta. Nêmesis não é a deusa da vingança, apesar da fama: é a deusa do equilíbrio, aquela que cobra de quem recebeu demais sem merecer. Os filhos dela torcem automaticamente pelo azarão e detestam privilégio herdado, mesmo quando o privilégio é conveniente para eles.",
+"Nos cenários, você escolheu levar o problema à instância certa e fazer com que a pessoa respondesse pelo que fez, em vez de resolver por baixo ou deixar passar. Combinado à sua estratégia alta, isso significa que você não age no impulso: espera, monta o caso e cobra quando não há como escapar. É uma paciência que assusta.",
+"O risco é conhecido e vale ser dito sem rodeios. Guardar mágoa é caro, e a linha entre corrigir um desequilíbrio e alimentar um rancor é fina o suficiente para ser cruzada sem aviso. Uma pergunta prática antes de cada cobrança: isso conserta alguma coisa ou só faz o outro pagar? Se for só a segunda, você está trabalhando de graça."
+],
+17:[
+"Disciplina apareceu no topo do seu vetor, com liderança, estratégia e combatividade logo atrás. Isso não descreve alguém que quer ganhar de qualquer jeito, e sim alguém que treina para não depender de sorte. Nos itens de escolha forçada, você preferiu de forma consistente o caminho com regras claras, prazo definido e resultado mensurável.",
+"A cabana dezessete é dourada e branca, com asas gravadas nas vigas e coroas de louro penduradas onde outras cabanas penduram roupa. Nike é a personificação da vitória, não da guerra, e a diferença importa: filhos dela não gostam de luta, gostam de resultado. Um deles preferiria vencer no xadrez a vencer na arena, desde que a placa tenha o mesmo tamanho.",
+"O que o seu vetor mostra e a fama da cabana esconde é a estratégia alta. Você não confia apenas em esforço; estuda o adversário, ajusta o método e repete o que funcionou. Essa capacidade de aprender com o próprio desempenho é o que separa competidores duráveis de gente que queima em uma temporada.",
+"O ponto frágil é a derrota, e nesse caso a empatia baixa do seu vetor cobra duas vezes: você é duro com o adversário e ainda mais duro consigo. Uma prática concreta: depois de cada perda, escreva uma linha sobre o que aprendeu e feche o assunto no mesmo dia. Vitória serve para o placar; derrota é onde o método realmente se ajusta."
+],
+18:[
+"Otimismo e sociabilidade lideraram, com empatia logo em seguida. Esse conjunto é frequentemente confundido com ingenuidade, e o seu resultado nos itens de raciocínio ajuda a desfazer o mal-entendido: entusiasmo e capacidade analítica não competem entre si. O que o seu vetor descreve é uma pessoa que recomeça rápido, sem carregar a rodada anterior nas costas.",
+"A cabana dezoito parece recém-construída em qualquer época do ano, e Hebe é a deusa da juventude, aquela que servia a bebida dos deuses antes de Ganimedes. Isso deixou à cabana uma reputação injusta de coadjuvante. Na prática, quem sustenta o ânimo de um grupo em uma missão longa faz um trabalho que nenhuma arma substitui.",
+"Nos cenários, você escolheu apresentar o novato ao grupo, levantar a equipe que estava perdendo e seguir em frente diante de uma profecia ambígua. Há um padrão nisso: você trata o próximo passo como mais importante que o passo anterior. Em um ambiente onde muita gente carrega mágoa por anos, essa é uma vantagem real.",
+"O cuidado é a leitura de intenção. Otimismo alto com empatia alta tende a interpretar as pessoas pela melhor versão possível delas, e nem todo mundo no acampamento merece esse crédito adiantado. Não abandone a disposição de recomeçar; apenas separe uma pergunta do repertório: essa pessoa já mostrou, em algum momento, que faria diferente?"
+],
+19:[
+"O seu apetite a risco ficou acima de todas as outras dimensões, e por uma margem confortável. Nos cenários, você testou o objeto desconhecido, aceitou o favor com custo escondido e escolheu decidir no caminho em vez de planejar antes. Isso não é imprudência genérica: é preferência por informação obtida na prática, mesmo que ela custe caro.",
+"A cabana dezenove tem uma roda gravada no chão e ninguém sabe explicar quando ela gira. Tique é a deusa da fortuna, e a fortuna dela não é sinônimo de sorte boa. Filhos dessa cabana vivem uma vida de amplitude maior que a média: quando dá certo, dá espetacularmente; quando dá errado, também.",
+"O seu vetor mostra disciplina e estratégia em posições modestas, e é isso que dá ao seu perfil a textura característica. Você decide por instinto, e o seu instinto acerta com frequência suficiente para você continuar confiando nele. O problema é que instinto não guarda registro, então é difícil saber quando ele está afiado e quando está apenas com sorte.",
+"A recomendação prática é simples e chata, exatamente como toda recomendação para quem gosta de risco: anote as apostas antes de saber o resultado. Uma linha por decisão importante. Em dois meses você terá algo que quase nenhum filho de Tique tem — a diferença medida entre as vezes em que você leu bem a situação e as vezes em que a roda simplesmente girou a seu favor."
+],
+20:[
+"Atração pelo mistério e estratégia ficaram no topo, com criatividade e independência logo atrás. É um perfil de investigador: você não aceita a primeira explicação, quer o mecanismo por trás dela e prefere um enigma aberto a uma resposta confortável. Nos cenários, escolheu catalogar, comparar e procurar precedentes antes de agir.",
+"A cabana vinte tem duas tochas cruzadas na entrada e uma névoa que insiste em ficar no batente mesmo em dia claro. Hécate é a deusa da magia, das encruzilhadas e da Névoa — o véu que faz mortais enxergarem uma coisa comum onde havia um monstro. Os filhos dela aprendem a manipular esse véu, o que exige estudo obstinado.",
+"A combinação entre a sua estratégia alta e a sua independência produz um tipo específico de teimosia intelectual: você desconfia de consenso. Isso é valioso quando o consenso está errado e custoso quando está certo. Filhos de Hécate costumam chegar sozinhos a conclusões corretas e depois ter dificuldade em convencer alguém, porque não mostram o caminho, só o destino.",
+"O ponto de atenção é o isolamento por profundidade. Quanto mais fundo você vai em um assunto, menos gente consegue acompanhar, e é fácil confundir essa distância com superioridade. O antídoto é ensinar: explique uma vez por semana algo que você entendeu, para alguém que não conhece o tema. Você vai descobrir buracos no próprio raciocínio que nenhuma leitura mostraria."
+]
+};
+
+/* ---------------------------------------------------------------------------
+   5. BANCO DE ITENS — 58 no total
+   A: 20 (Likert)  B: 10 (dicotomias)  C: 12 (lógica cronometrada)
+   D: 10 (cenários)  E: 6 (valores e estética)
+
+   Convenção: `contrib` é o vetor de contribuições do item ou da alternativa.
+   Valores positivos e negativos são permitidos; a normalização da seção 6
+   trata os dois casos.
+   --------------------------------------------------------------------------- */
+
+/* --- BLOCO A: 5 fatores x 4 itens, 2 deles invertidos por fator -------------
+   Itens invertidos são pontuados com (6 - resposta) antes de entrar na conta.
+   Isso controla viés de aquiescência (tendência a concordar com tudo).       */
+const ESCALA_LIKERT = [
+  'Discordo totalmente', 'Discordo', 'Neutro', 'Concordo', 'Concordo totalmente'
+];
+
+const BLOCO_A = [
+  { id:'A1',  fator:'Abertura', invertido:false, contrib:{MIS:2},
+    texto:'Perco a hora pesquisando um assunto que ninguém à minha volta acha interessante.' },
+  { id:'A2',  fator:'Abertura', invertido:true,  contrib:{CRI:2, IND:1},
+    texto:'Prefiro um caminho já testado a experimentar um método novo.' },
+  { id:'A3',  fator:'Abertura', invertido:false, contrib:{CRI:2, NAT:1},
+    texto:'Reparo em detalhes de forma, cor e som que a maioria das pessoas passa batido.' },
+  { id:'A4',  fator:'Abertura', invertido:true,  contrib:{MIS:2},
+    texto:'Conversas sobre ideias abstratas, sem aplicação prática, me cansam rápido.' },
+
+  { id:'A5',  fator:'Conscienciosidade', invertido:false, contrib:{DIS:2, PRA:1},
+    texto:'Termino o que começo mesmo depois que o entusiasmo inicial acaba.' },
+  { id:'A6',  fator:'Conscienciosidade', invertido:true,  contrib:{DIS:2, PRA:1},
+    texto:'Minhas coisas vivem espalhadas e demoro para achar o que preciso.' },
+  { id:'A7',  fator:'Conscienciosidade', invertido:false, contrib:{EST:2},
+    texto:'Antes de agir, gosto de ter as etapas definidas na cabeça ou no papel.' },
+  { id:'A8',  fator:'Conscienciosidade', invertido:true,  contrib:{EST:2},
+    texto:'Deixo decisões importantes para a última hora com mais frequência do que gostaria.' },
+
+  { id:'A9',  fator:'Extroversão', invertido:false, contrib:{SOC:2},
+    texto:'Em um grupo em que não conheço ninguém, sou eu quem puxa a primeira conversa.' },
+  { id:'A10', fator:'Extroversão', invertido:true,  contrib:{SOC:2},
+    texto:'Depois de um dia cheio de gente, o que mais quero é ficar sozinho.' },
+  { id:'A11', fator:'Extroversão', invertido:false, contrib:{LID:2},
+    texto:'Quando ninguém decide o que fazer, acabo assumindo a frente.' },
+  { id:'A12', fator:'Extroversão', invertido:true,  contrib:{LID:2, AGR:1},
+    texto:'Evito ser o centro das atenções, mesmo quando tenho algo bom a dizer.' },
+
+  { id:'A13', fator:'Amabilidade', invertido:false, contrib:{EMP:2},
+    texto:'Percebo rápido quando alguém está mal, mesmo que a pessoa diga que está tudo bem.' },
+  { id:'A14', fator:'Amabilidade', invertido:true,  contrib:{EMP:2, AGR:1},
+    texto:'Numa discussão, quero mais ganhar do que entender o outro lado.' },
+  { id:'A15', fator:'Amabilidade', invertido:false, contrib:{JUS:2},
+    texto:'Me incomoda ver alguém sendo tratado de forma injusta, mesmo quando não me afeta.' },
+  { id:'A16', fator:'Amabilidade', invertido:true,  contrib:{EMP:2},
+    texto:'Quando alguém me magoa, isso fica comigo por muito tempo.' },
+
+  { id:'A17', fator:'Estabilidade', invertido:false, contrib:{OTI:2},
+    texto:'Mantenho a cabeça no lugar quando as coisas dão errado de repente.' },
+  { id:'A18', fator:'Estabilidade', invertido:true,  contrib:{OTI:2, NAT:1},
+    texto:'Fico remoendo erros que cometi há muito tempo.' },
+  { id:'A19', fator:'Estabilidade', invertido:false, contrib:{RIS:2},
+    texto:'Encaro imprevistos como parte do jogo, não como catástrofe.' },
+  { id:'A20', fator:'Estabilidade', invertido:true,  contrib:{RIS:2, IND:1},
+    texto:'Preciso de garantias antes de me arriscar em algo incerto.' }
+];
+
+/* --- BLOCO B: dicotomias de escolha forçada --------------------------------
+   Três itens para I/E, três para S/N, dois para T/F e dois para J/P.
+   As letras servem apenas para o código lúdico de quatro letras exibido no
+   painel de dados brutos. Elas não entram no cálculo da cabana; o que entra
+   são as contribuições de traços de cada alternativa.                        */
+const BLOCO_B = [
+  { id:'B1', dicotomia:'IE', enunciado:'Depois de um dia intenso, você recupera a energia:',
+    opcoes:[
+      { texto:'Sozinho, em silêncio, sem precisar responder a ninguém.', polo:'I', contrib:{MIS:2} },
+      { texto:'Entre pessoas, conversando até o assunto acabar.',        polo:'E', contrib:{SOC:2} } ] },
+
+  { id:'B2', dicotomia:'IE', enunciado:'Num trabalho em grupo, você prefere:',
+    opcoes:[
+      { texto:'Cuidar da parte que exige concentração solitária.', polo:'I', contrib:{DIS:2} },
+      { texto:'Coordenar quem faz o quê e manter todo mundo alinhado.', polo:'E', contrib:{LID:2} } ] },
+
+  { id:'B3', dicotomia:'IE', enunciado:'A noite livre ideal:',
+    opcoes:[
+      { texto:'Com duas pessoas de confiança e conversa longa.', polo:'I', contrib:{EMP:2} },
+      { texto:'Numa mesa cheia, com metade da turma que você acabou de conhecer.', polo:'E', contrib:{SOC:2} } ] },
+
+  { id:'B4', dicotomia:'SN', enunciado:'Você confia mais:',
+    opcoes:[
+      { texto:'No que dá para medir, conferir e repetir.', polo:'S', contrib:{PRA:2} },
+      { texto:'No padrão que você percebe antes de conseguir explicar.', polo:'N', contrib:{MIS:2} } ] },
+
+  { id:'B5', dicotomia:'SN', enunciado:'Ao receber uma tarefa nova, você quer:',
+    opcoes:[
+      { texto:'O passo a passo detalhado, na ordem certa.', polo:'S', contrib:{DIS:2} },
+      { texto:'O objetivo final e liberdade para escolher o caminho.', polo:'N', contrib:{IND:2} } ] },
+
+  { id:'B6', dicotomia:'SN', enunciado:'Para aprender algo difícil, você começa:',
+    opcoes:[
+      { texto:'Pelas mãos, tentando e quebrando até funcionar.', polo:'S', contrib:{PRA:2} },
+      { texto:'Pela estrutura, entendendo por que aquilo funciona.', polo:'N', contrib:{EST:2} } ] },
+
+  { id:'B7', dicotomia:'TF', enunciado:'Numa decisão difícil, pesa mais:',
+    opcoes:[
+      { texto:'A consistência do raciocínio, mesmo que desagrade.', polo:'T', contrib:{EST:2} },
+      { texto:'O efeito da decisão sobre as pessoas envolvidas.', polo:'F', contrib:{EMP:2} } ] },
+
+  { id:'B8', dicotomia:'TF', enunciado:'Sobre receber uma crítica dura e verdadeira:',
+    opcoes:[
+      { texto:'Prefiro ouvir direto, sem embalagem.', polo:'T', contrib:{AGR:2} },
+      { texto:'Prefiro que tenham cuidado com a forma de dizer.', polo:'F', contrib:{EMP:2} } ] },
+
+  { id:'B9', dicotomia:'JP', enunciado:'Uma viagem funciona melhor:',
+    opcoes:[
+      { texto:'Com roteiro fechado e horários definidos.', polo:'J', contrib:{DIS:2} },
+      { texto:'Decidindo cada dia na hora, conforme o que aparecer.', polo:'P', contrib:{RIS:2} } ] },
+
+  { id:'B10', dicotomia:'JP', enunciado:'Diante de uma decisão que pode esperar:',
+    opcoes:[
+      { texto:'Fecho cedo e sigo em frente com o assunto resolvido.', polo:'J', contrib:{LID:2} },
+      { texto:'Mantenho as opções abertas até o último momento possível.', polo:'P', contrib:{RIS:2} } ] }
+];
+
+/* --- BLOCO C: prova de estratégia (12 itens cronometrados) ------------------
+   Quatro subtipos, três itens cada, em dificuldade crescente (pesos 1, 1.5 e 2).
+   Este bloco alimenta apenas a dimensão LOG. Ele NÃO é um teste de QI: não há
+   normatização, não há aplicação controlada e o resultado não é comparável a
+   nenhum instrumento padronizado. A interface repete esse aviso.             */
+
+const TEMPO_ITEM = 90;            // segundos por item do bloco C
+const BONUS_VELOCIDADE = 0.10;    // até 10% de bônus sobre o peso, só em acertos
+
+/* Desenha as figuras dos itens visuais. Todas usam a mesma caixa 40x40 e o
+   mesmo peso de traço, para que as alternativas não deem pistas por estilo. */
+function figura(spec){
+  const abre = '<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" ' +
+               'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  let corpo = '';
+  if (spec.t === 'seta'){
+    corpo = '<g transform="rotate(' + (spec.rot || 0) + ' 20 20)">' +
+            '<path d="M20 33V9"/><path d="M12 17l8-8 8 8"/></g>';
+  } else if (spec.t === 'pontos'){
+    const n = spec.n, cols = Math.min(4, Math.ceil(Math.sqrt(n))), linhas = Math.ceil(n / cols);
+    let d = '';
+    for (let i = 0; i < n; i++){
+      const c = i % cols, l = Math.floor(i / cols);
+      const x = 20 + (c - (cols - 1) / 2) * 9;
+      const y = 20 + (l - (linhas - 1) / 2) * 9;
+      d += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6" fill="currentColor" stroke="none"/>';
+    }
+    corpo = d;
+  } else if (spec.t === 'quadrado'){
+    corpo = '<rect x="8" y="8" width="24" height="24" rx="2"' +
+            (spec.cheio ? ' fill="currentColor" fill-opacity="0.22"' : '') + '/>' +
+            '<g transform="rotate(' + (spec.rot || 0) + ' 20 20)"><path d="M20 11v18"/></g>';
+  } else if (spec.t === 'furos'){
+    corpo = '<rect x="7" y="7" width="26" height="26" rx="2"/>' +
+            spec.pontos.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.6" fill="currentColor" stroke="none"/>').join('');
+  } else if (spec.t === 'dobraV'){
+    corpo = '<path d="M20 7v26" stroke-dasharray="3 3"/>' +
+            '<path d="M20 7h13v26H20"/>' +
+            '<circle cx="28" cy="13" r="2.6" fill="currentColor" stroke="none"/>';
+  } else if (spec.t === 'dobraVH'){
+    corpo = '<path d="M20 7v26" stroke-dasharray="3 3"/><path d="M7 20h26" stroke-dasharray="3 3"/>' +
+            '<path d="M20 20h13v13H20Z"/>' +
+            '<circle cx="27" cy="27" r="2.6" fill="currentColor" stroke="none"/>';
+  } else if (spec.t === 'bandeira'){
+    const esp = spec.espelho ? ' scale(-1,1) translate(-40,0)' : '';
+    corpo = '<g transform="rotate(' + (spec.rot || 0) + ' 20 20)' + esp + '">' +
+            '<path d="M15 8v24"/><path d="M15 10l12 5-12 5Z"/>' +
+            '<circle cx="9" cy="30" r="2.6" fill="currentColor" stroke="none"/></g>';
+  }
+  return abre + corpo + '</svg>';
+}
+
+const BLOCO_C = [
+  /* --- Sequências numéricas e lógicas --- */
+  { id:'C1', subtipo:'Sequências', peso:1, formato:'numerico',
+    enunciado:'Qual número completa a sequência?',
+    sequencia:[2, 5, 11, 23], opcoes:['44','46','47','48'], correta:2 },
+
+  { id:'C2', subtipo:'Sequências', peso:1.5, formato:'numerico',
+    enunciado:'Qual número completa a sequência?',
+    sequencia:[3, 4, 7, 11, 18], opcoes:['22','25','29','31'], correta:2 },
+
+  { id:'C3', subtipo:'Sequências', peso:2, formato:'numerico',
+    enunciado:'Qual número completa a sequência?',
+    sequencia:[4, 9, 8, 27, 16, 81], opcoes:['32','36','64','243'], correta:0 },
+
+  /* --- Matrizes visuais --- */
+  { id:'C4', subtipo:'Matrizes', peso:1, formato:'matriz',
+    enunciado:'A figura gira sempre no mesmo sentido e na mesma medida. Qual entra no lugar vazio?',
+    grade:{ colunas:4, celulas:[ {t:'seta',rot:0}, {t:'seta',rot:90}, {t:'seta',rot:180}, null ] },
+    opcoesFigura:[ {t:'seta',rot:180}, {t:'seta',rot:270}, {t:'seta',rot:0}, {t:'seta',rot:90} ], correta:1 },
+
+  { id:'C5', subtipo:'Matrizes', peso:1.5, formato:'matriz',
+    enunciado:'Cada linha segue uma regra de quantidade. Quantos pontos entram no lugar vazio?',
+    grade:{ colunas:3, celulas:[ {t:'pontos',n:1}, {t:'pontos',n:2}, {t:'pontos',n:3},
+                                 {t:'pontos',n:2}, {t:'pontos',n:4}, {t:'pontos',n:6},
+                                 {t:'pontos',n:3}, {t:'pontos',n:6}, null ] },
+    opcoesFigura:[ {t:'pontos',n:7}, {t:'pontos',n:12}, {t:'pontos',n:9}, {t:'pontos',n:8} ], correta:2 },
+
+  { id:'C6', subtipo:'Matrizes', peso:2, formato:'matriz',
+    enunciado:'A inclinação da barra muda por coluna e o preenchimento muda por linha. Qual entra no lugar vazio?',
+    grade:{ colunas:3, celulas:[ {t:'quadrado',rot:0,cheio:true},  {t:'quadrado',rot:45,cheio:true},  {t:'quadrado',rot:90,cheio:true},
+                                 {t:'quadrado',rot:0,cheio:false}, {t:'quadrado',rot:45,cheio:false}, {t:'quadrado',rot:90,cheio:false},
+                                 {t:'quadrado',rot:0,cheio:true},  {t:'quadrado',rot:45,cheio:true},  null ] },
+    opcoesFigura:[ {t:'quadrado',rot:90,cheio:false}, {t:'quadrado',rot:0,cheio:true},
+                   {t:'quadrado',rot:90,cheio:true},  {t:'quadrado',rot:45,cheio:true} ], correta:2 },
+
+  /* --- Silogismos e lógica dedutiva --- */
+  { id:'C7', subtipo:'Dedução', peso:1, formato:'texto',
+    enunciado:'Todo sátiro do acampamento sabe tocar flauta. Ninguém que sabe tocar flauta trabalha na cozinha. Portanto:',
+    opcoes:['Nenhum sátiro trabalha na cozinha.',
+            'Alguns sátiros trabalham na cozinha.',
+            'Todos os que trabalham na cozinha tocam flauta.',
+            'Não é possível concluir nada.'], correta:0 },
+
+  { id:'C8', subtipo:'Dedução', peso:1.5, formato:'texto',
+    enunciado:'Alguns campistas do turno da noite têm medo de altura. Todos os que têm medo de altura evitam o muro de escalada. Portanto:',
+    opcoes:['Todos os campistas do turno da noite evitam o muro.',
+            'Alguns campistas do turno da noite evitam o muro.',
+            'Ninguém do turno da noite evita o muro.',
+            'Todos os que evitam o muro têm medo de altura.'], correta:1 },
+
+  { id:'C9', subtipo:'Dedução', peso:2, formato:'texto',
+    enunciado:'Se a névoa está densa, as harpias não patrulham. Se as harpias não patrulham, o portão fica destrancado. Esta noite o portão está trancado. Portanto:',
+    opcoes:['A névoa está densa.',
+            'As harpias não patrulham.',
+            'A névoa não está densa.',
+            'Nada se conclui sobre a névoa.'], correta:2 },
+
+  /* --- Problemas espaciais --- */
+  { id:'C10', subtipo:'Espacial', peso:1, formato:'espacial',
+    enunciado:'Uma folha quadrada é dobrada ao meio na vertical e um furo é feito perto do canto superior direito. Ao abrir a folha, como ficam os furos?',
+    figuraEnunciado:{t:'dobraV'},
+    opcoesFigura:[ {t:'furos',pontos:[[27,13]]},
+                   {t:'furos',pontos:[[13,13],[27,13]]},
+                   {t:'furos',pontos:[[13,27],[27,27]]},
+                   {t:'furos',pontos:[[13,13],[27,13],[13,27],[27,27]]} ], correta:1 },
+
+  { id:'C11', subtipo:'Espacial', peso:1.5, formato:'espacial',
+    enunciado:'Qual alternativa mostra a mesma figura apenas girada, sem espelhamento?',
+    figuraEnunciado:{t:'bandeira',rot:0},
+    opcoesFigura:[ {t:'bandeira',rot:0,espelho:true},
+                   {t:'bandeira',rot:90},
+                   {t:'bandeira',rot:180,espelho:true},
+                   {t:'bandeira',rot:270,espelho:true} ], correta:1 },
+
+  { id:'C12', subtipo:'Espacial', peso:2, formato:'espacial',
+    enunciado:'Uma folha quadrada é dobrada ao meio na vertical e depois ao meio na horizontal. Um furo é feito no quarto dobrado. Ao abrir a folha por completo, como ficam os furos?',
+    figuraEnunciado:{t:'dobraVH'},
+    opcoesFigura:[ {t:'furos',pontos:[[13,13],[27,13]]},
+                   {t:'furos',pontos:[[13,13],[27,27]]},
+                   {t:'furos',pontos:[[13,13],[27,13],[13,27],[27,27]]},
+                   {t:'furos',pontos:[[13,13],[27,13],[20,27]]} ], correta:2 }
+];
+
+/* --- BLOCO D: cenários narrativos ------------------------------------------
+   Regra de construção: dentro de um mesmo item, as quatro alternativas
+   pontuam dimensões diferentes e não sobrepostas. Assim cada resposta carrega
+   informação máxima e nenhuma opção é "a boa". Nenhuma alternativa cita o
+   nome de um deus ou de uma cabana.                                          */
+const BLOCO_D = [
+  { id:'D1', cena:'Passa da meia-noite e um barulho pesado atravessa o campo comum. Você é o primeiro a acordar e enxerga a silhueta entre as cabanas. Ninguém mais percebeu ainda.',
+    enunciado:'O que você faz?',
+    opcoes:[
+      { texto:'Acordo todo mundo e organizo a defesa antes que ela chegue perto.', contrib:{LID:2} },
+      { texto:'Vou sozinho, em silêncio, resolver antes que vire pânico geral.',   contrib:{IND:2} },
+      { texto:'Observo o trajeto dela por alguns segundos para entender o padrão.',contrib:{EST:2} },
+      { texto:'Tiro os campistas mais novos do caminho antes de qualquer coisa.',  contrib:{EMP:2} } ] },
+
+  { id:'D2', cena:'Você vê um colega saindo do armário de armas com algo escondido sob a jaqueta. Ele não percebe que você estava ali. Meia hora depois, os conselheiros anunciam que faltou uma peça no inventário.',
+    enunciado:'Sua reação:',
+    opcoes:[
+      { texto:'Levo ao conselho agora, doa a quem doer.',                         contrib:{JUS:2} },
+      { texto:'Falo com ele em particular antes de qualquer coisa virar oficial.', contrib:{EMP:2} },
+      { texto:'Fico quieto. Não é a minha briga e ele terá os motivos dele.',      contrib:{IND:2} },
+      { texto:'Tento descobrir por que ele fez isso antes de decidir o que fazer.',contrib:{MIS:2} } ] },
+
+  { id:'D3', cena:'Faltam cinco minutos para o fim da Captura da Bandeira e o seu time está perdendo. A formação combinada já falhou duas vezes e três pessoas do grupo estão claramente desanimadas.',
+    enunciado:'Você:',
+    opcoes:[
+      { texto:'Proponho um ataque frontal, tudo ou nada, agora.',                  contrib:{AGR:2} },
+      { texto:'Redesenho a formação e troco as funções de quem está travado.',     contrib:{EST:2} },
+      { texto:'Vou sozinho pelo flanco enquanto o resto segura a atenção deles.',  contrib:{IND:2} },
+      { texto:'Levanto o time. Perder desanimado é pior do que perder.',           contrib:{OTI:2} } ] },
+
+  { id:'D4', cena:'O Oráculo diz três versos sobre você e cala. A profecia cabe em duas leituras opostas: numa delas você salva alguém, na outra você chega tarde demais.',
+    enunciado:'O que você faz com isso?',
+    opcoes:[
+      { texto:'Decomponho verso por verso, anoto tudo e procuro a estrutura.',     contrib:{DIS:2} },
+      { texto:'Procuro no sótão registros de profecias antigas parecidas.',        contrib:{MIS:2} },
+      { texto:'Conto para alguém de confiança e decido junto com essa pessoa.',    contrib:{EMP:2} },
+      { texto:'Sigo em frente. O sentido aparece quando tiver que aparecer.',      contrib:{RIS:2} } ] },
+
+  { id:'D5', cena:'Um campista chegou hoje, ainda não foi reclamado e está sentado sozinho atrás do pavilhão, chorando. Ele finge que não está e olha para o outro lado quando você passa.',
+    enunciado:'Você:',
+    opcoes:[
+      { texto:'Sento do lado sem dizer nada e espero ele falar primeiro.',         contrib:{NAT:2} },
+      { texto:'Apresento ele à turma e arrumo um lugar na mesa do jantar.',        contrib:{SOC:2} },
+      { texto:'Ensino ele a segurar uma espada. Mão ocupada pensa menos.',         contrib:{PRA:2} },
+      { texto:'Cobro dos conselheiros por que ninguém cuidou disso ainda.',        contrib:{JUS:2} } ] },
+
+  { id:'D6', cena:'Numa prateleira alta da Casa Grande, atrás de caixas empoeiradas, há um objeto de bronze que você nunca viu. Ele é morno ao toque e não está em nenhum inventário.',
+    enunciado:'Sua primeira atitude:',
+    opcoes:[
+      { texto:'Testo ali mesmo, com cuidado, para ver o que ele faz.',             contrib:{RIS:2} },
+      { texto:'Catalogo e comparo com os registros antigos antes de tocar de novo.',contrib:{MIS:2} },
+      { texto:'Entrego a quem é responsável por isso e conto onde encontrei.',     contrib:{JUS:2} },
+      { texto:'Desmonto até entender o mecanismo por dentro.',                     contrib:{PRA:2} } ] },
+
+  { id:'D7', cena:'Uma voz que não é humana faz uma oferta clara: uma coisa que você quer muito, entregue amanhã. O preço não é dito, mas existe e a voz não esconde isso.',
+    enunciado:'Você responde:',
+    opcoes:[
+      { texto:'Recuso. Nada assim sai de graça e eu não assino em branco.',        contrib:{DIS:2, JUS:1} },
+      { texto:'Tento negociar termos melhores antes de qualquer resposta.',        contrib:{SOC:2} },
+      { texto:'Aceito. A chance vale o que quer que venha depois.',                contrib:{OTI:2} },
+      { texto:'Pergunto exatamente qual é o preço, mesmo correndo o risco de ofender.', contrib:{AGR:2} } ] },
+
+  { id:'D8', cena:'Você foi escolhido para uma missão de três pessoas. O líder designado apresenta um plano que tem um furo grande e ninguém mais parece ter notado.',
+    enunciado:'Você:',
+    opcoes:[
+      { texto:'Aponto o furo na frente de todos, na hora.',                        contrib:{AGR:2} },
+      { texto:'Puxo ele de lado depois e apresento uma alternativa pronta.',       contrib:{EST:2} },
+      { texto:'Sigo o plano dele, mas mantenho o meu guardado por precaução.',     contrib:{MIS:2} },
+      { texto:'Assumo a liderança se ficar claro que o plano vai falhar.',         contrib:{LID:2} } ] },
+
+  { id:'D9', cena:'No pavilhão do refeitório, você percebe que uma história falsa sobre você já circulou por três mesas. Metade do acampamento ouviu e uma parte acreditou.',
+    enunciado:'Você:',
+    opcoes:[
+      { texto:'Desmento na hora, em voz alta, na frente de todo mundo.',           contrib:{SOC:2} },
+      { texto:'Deixo passar. Quem me conhece sabe, e o resto esquece em uma semana.', contrib:{NAT:2} },
+      { texto:'Descubro quem começou e, principalmente, por quê.',                 contrib:{EST:2} },
+      { texto:'Faço questão de que a pessoa assuma isso publicamente.',            contrib:{JUS:2} } ] },
+
+  { id:'D10', cena:'Uma hora inteira sem tarefa, sem treino e sem ninguém esperando nada de você. O acampamento inteiro está ocupado em outro lugar.',
+    enunciado:'Você passa essa hora:',
+    opcoes:[
+      { texto:'Treinando sozinho na arena, repetindo o que ainda não saiu certo.', contrib:{DIS:2} },
+      { texto:'Criando alguma coisa: som, desenho, invenção, não importa.',        contrib:{CRI:2} },
+      { texto:'Explorando a parte do acampamento onde eu não deveria entrar.',     contrib:{IND:2} },
+      { texto:'Deitado perto do lago, sem fazer absolutamente nada.',              contrib:{NAT:2} } ] }
+];
+
+/* --- BLOCO E: valores, estética e estilo -----------------------------------
+   Cards visuais com ícone. Mesma regra de não sobreposição do bloco D.       */
+const ICONES = {
+  oficina:   '<path d="M6 34h28l-6 6H12Z"/><path d="M16 40h8v6h6v4H10v-4h6Z"/><path d="M20 8v12"/><path d="M14 14h12"/>',
+  clareira:  '<path d="M20 6 10 26h20Z"/><path d="M20 16 12 32h16Z"/><path d="M20 32v10"/><path d="M8 42h24"/>',
+  biblioteca:'<path d="M8 10h24v28H8Z"/><path d="M20 10v28"/><path d="M12 18h5"/><path d="M23 18h5"/><path d="M12 26h5"/><path d="M23 26h5"/>',
+  arena:     '<path d="M8 38 32 10"/><path d="M32 38 8 10"/><path d="M6 12h6"/><path d="M28 12h6"/>',
+  torre:     '<path d="M12 42V14h16v28"/><path d="M10 14h20"/><path d="M12 10h4v4h-4Z"/><path d="M24 10h4v4h-4Z"/><path d="M20 22v8"/>',
+  espada:    '<path d="M20 40V12"/><path d="M14 16h12"/><path d="M20 4l4 8h-8Z"/><path d="M16 40h8"/>',
+  arco:      '<path d="M12 6c10 6 10 22 0 28"/><path d="M12 6l20 14L12 34"/><path d="M20 20h14"/>',
+  lanca:     '<path d="M20 42V16"/><path d="M20 4l-5 12h10Z"/><path d="M14 20h12"/>',
+  adaga:     '<path d="M20 38V18"/><path d="M15 20h10"/><path d="M20 8l3 10h-6Z"/>',
+  cajado:    '<path d="M20 42V14"/><circle cx="20" cy="9" r="5"/><path d="M14 20c6 2 6 8 12 10"/>',
+  sozinho:   '<circle cx="20" cy="14" r="6"/><path d="M10 38c0-6 4-10 10-10s10 4 10 10"/>',
+  lider:     '<circle cx="20" cy="12" r="5"/><path d="M12 34c0-5 4-9 8-9s8 4 8 9"/><path d="M6 38h28"/><path d="M14 6l6 4 6-4"/>',
+  dupla:     '<circle cx="13" cy="14" r="5"/><circle cx="27" cy="14" r="5"/><path d="M5 36c0-5 4-9 8-9s8 4 8 9"/><path d="M19 36c0-5 4-9 8-9s8 4 8 9"/>',
+  improviso: '<path d="M24 4 10 22h8l-4 14 16-20h-8Z"/>',
+  plano:     '<path d="M9 8h22v28H9Z"/><path d="M14 16l3 3 6-6"/><path d="M14 26l3 3 6-6"/>',
+  percussao: '<path d="M8 16h24v14a12 5 0 0 1-24 0Z"/><ellipse cx="20" cy="16" rx="12" ry="5"/><path d="M10 8l6 6"/><path d="M30 8l-6 6"/>',
+  onda:      '<path d="M4 22c4-12 8-12 12 0s8 12 12 0 6-8 8-4"/>',
+  roda:      '<circle cx="20" cy="26" r="10"/><path d="M20 16V6"/><path d="M14 8h12"/><path d="M20 26h10"/>',
+  silencio:  '<path d="M20 38c-8-6-12-14-8-22 6 2 10 8 8 22Z"/><path d="M20 38c8-6 12-14 8-22-6 2-10 8-8 22Z"/><path d="M20 38v-8"/>',
+  festa:     '<path d="M14 32V10l16-4v22"/><circle cx="11" cy="33" r="4"/><circle cx="27" cy="29" r="4"/>',
+  reviravolta:'<path d="M8 28h16a8 8 0 0 0 0-16H12"/><path d="M17 6l-6 6 6 6"/>',
+  lupa:      '<circle cx="18" cy="18" r="10"/><path d="M26 26l8 8"/><path d="M18 13v10"/><path d="M13 18h10"/>',
+  punho:     '<path d="M10 20v10a8 8 0 0 0 8 8h6a8 8 0 0 0 8-8V16"/><path d="M10 20v-4a3 3 0 0 1 6 0v3"/><path d="M16 19v-6a3 3 0 0 1 6 0v6"/><path d="M22 19v-4a3 3 0 0 1 6 0v5"/>',
+  coletiva:  '<circle cx="10" cy="16" r="4"/><circle cx="20" cy="12" r="5"/><circle cx="30" cy="16" r="4"/><path d="M4 34c0-4 3-8 6-8s6 4 6 8"/><path d="M14 34c0-5 3-9 6-9s6 4 6 9"/><path d="M24 34c0-4 3-8 6-8s6 4 6 8"/>',
+  balanca:   '<path d="M20 38V10"/><path d="M12 40h16"/><path d="M8 14h24"/><path d="M8 14l-4 8h8Z"/><path d="M32 14l-4 8h8Z"/>',
+  pessoas:   '<circle cx="14" cy="15" r="5"/><circle cx="27" cy="18" r="4"/><path d="M5 36c0-6 4-10 9-10s9 4 9 10"/><path d="M22 36c0-4 2-8 5-8s5 3 5 8"/>',
+  asa:       '<path d="M34 8C24 12 14 20 9 30c-2 4-3 6-3 8"/><path d="M6 38c6-2 11-5 15-10"/><path d="M15 32c6-2 11-7 14-13"/>',
+  pena:      '<path d="M32 6C18 8 8 20 8 32l4 4c12-2 22-14 20-30Z"/><path d="M10 34 24 18"/>',
+  prisma:    '<path d="M20 6 6 32h28Z"/><path d="M20 6v26"/><path d="M6 32h28"/>',
+  selo:      '<circle cx="20" cy="16" r="10"/><path d="M14 26l-4 12 10-4 10 4-4-12"/>'
+};
+
+const BLOCO_E = [
+  { id:'E1', enunciado:'Onde você trabalharia melhor por uma temporada inteira?',
+    opcoes:[
+      { texto:'Uma oficina quente, com ferramenta em toda parte.', icone:'oficina',    contrib:{PRA:2, CRI:1} },
+      { texto:'Uma clareira de floresta, longe de barulho.',       icone:'clareira',   contrib:{NAT:2, OTI:1} },
+      { texto:'Uma sala com mapas, livros e uma mesa grande.',     icone:'biblioteca', contrib:{EST:2, MIS:1} },
+      { texto:'Uma arena cheia, com gente gritando em volta.',     icone:'arena',      contrib:{AGR:2, SOC:1} },
+      { texto:'O topo de uma torre, com vista para tudo.',         icone:'torre',      contrib:{LID:2, IND:1} } ] },
+
+  { id:'E2', enunciado:'Escolha a arma que ficaria na sua mão sem parecer estranha:',
+    opcoes:[
+      { texto:'Espada curta e escudo.',            icone:'espada', contrib:{DIS:2, PRA:1} },
+      { texto:'Arco, para decidir de longe.',      icone:'arco',   contrib:{EST:2, NAT:1} },
+      { texto:'Lança pesada, para abrir caminho.', icone:'lanca',  contrib:{AGR:2, LID:1} },
+      { texto:'Adaga escondida, para o momento certo.', icone:'adaga', contrib:{IND:2, RIS:1} },
+      { texto:'Um cajado, para o que não se resolve no aço.', icone:'cajado', contrib:{MIS:2, CRI:1} } ] },
+
+  { id:'E3', enunciado:'Como você rende mais?',
+    opcoes:[
+      { texto:'Sozinho, no meu ritmo, sem interrupção.',   icone:'sozinho',   contrib:{IND:2, DIS:1} },
+      { texto:'Liderando um grupo e distribuindo funções.',icone:'lider',     contrib:{LID:2, SOC:1} },
+      { texto:'Em dupla com alguém de confiança.',         icone:'dupla',     contrib:{EMP:2, NAT:1} },
+      { texto:'Improvisando conforme as coisas aparecem.', icone:'improviso', contrib:{RIS:2, OTI:1} },
+      { texto:'Com tudo planejado antes de começar.',      icone:'plano',     contrib:{PRA:2, CRI:1} } ] },
+
+  { id:'E4', enunciado:'Qual som combina com você em um dia comum?',
+    opcoes:[
+      { texto:'Percussão, marcha, batida constante.',        icone:'percussao', contrib:{AGR:2, PRA:1} },
+      { texto:'Algo instrumental, lento, meio melancólico.', icone:'onda',      contrib:{CRI:2, IND:1} },
+      { texto:'Voz e violão numa roda de gente.',            icone:'roda',      contrib:{SOC:2} },
+      { texto:'Silêncio, vento, água correndo.',             icone:'silencio',  contrib:{NAT:2} },
+      { texto:'Volume alto, música que não deixa ninguém sentado.', icone:'festa', contrib:{OTI:2, RIS:1} } ] },
+
+  { id:'E5', enunciado:'Qual vitória te daria mais orgulho?',
+    opcoes:[
+      { texto:'A que veio de uma reviravolta improvável.',        icone:'reviravolta', contrib:{RIS:2, OTI:1} },
+      { texto:'A que dependeu de um detalhe que só eu previ.',    icone:'lupa',        contrib:{EST:2, MIS:1} },
+      { texto:'A conquistada no braço, olho no olho.',            icone:'punho',       contrib:{AGR:2, DIS:1} },
+      { texto:'A que foi de todo mundo, com o grupo inteiro em pé.', icone:'coletiva', contrib:{SOC:2, EMP:1} },
+      { texto:'A que corrigiu uma injustiça antiga.',             icone:'balanca',     contrib:{JUS:2, LID:1} } ] },
+
+  { id:'E6', enunciado:'O que você mais temeria perder?',
+    opcoes:[
+      { texto:'As minhas pessoas.',                    icone:'pessoas', contrib:{EMP:2, SOC:1} },
+      { texto:'A minha liberdade de escolher.',        icone:'asa',     contrib:{IND:2, RIS:1} },
+      { texto:'A minha capacidade de criar coisas.',   icone:'pena',    contrib:{CRI:2, PRA:1} },
+      { texto:'A minha clareza de raciocínio.',        icone:'prisma',  contrib:{EST:2, MIS:1} },
+      { texto:'O meu nome, construído por mérito.',    icone:'selo',    contrib:{JUS:2, DIS:1} } ] }
+];
+
+/* ============================================================================
+   6. MOTOR DE PONTUAÇÃO
+   ============================================================================
+   CONTAGEM DE OPORTUNIDADES DE PONTUAÇÃO POR DIMENSÃO
+   (número de itens em que a dimensão pode receber contribuição — verificado
+   pela função `auditarOportunidades()`, disponível no console):
+
+     LID 10   IND 12   EST 12   AGR 10   EMP 12   SOC 12   CRI  8
+     PRA 11   JUS  8   RIS 11   MIS 12   NAT  9   DIS 12   OTI  8
+     LOG 12  (os doze itens do bloco C)
+
+   Todas dentro da faixa exigida de 8 a 12.
+   ============================================================================ */
+
+const TEMPERATURA = 0.08;     // T do softmax — controla o contraste do ranking
+const EXPOENTE_RARIDADE = 0.15;
+const MARGEM_DESEMPATE = 1.5; // em pontos percentuais
+
+/* Estrutura de blocos usada pela interface e pelo cálculo. */
+const BLOCOS = [
+  { chave:'A', tipo:'likert', nome:'Perfil de Personalidade', romano:'I',
+    titulo:'Quem chega ao morro', itens:BLOCO_A,
+    frase:'Antes da arma e da estratégia, o acampamento quer saber com quem está lidando.',
+    instrucao:'Vinte afirmações. Responda pelo que costuma acontecer, não pelo que você gostaria que acontecesse. Algumas frases estão invertidas de propósito.' },
+  { chave:'B', tipo:'dicotomia', nome:'Preferências', romano:'II',
+    titulo:'Duas portas, nenhuma errada', itens:BLOCO_B,
+    frase:'As duas opções são igualmente boas. Escolha a que você realmente faria.',
+    instrucao:'Dez pares. Não existe alternativa mais desejável: elas apenas apontam para lados diferentes.' },
+  { chave:'C', tipo:'logica', nome:'Prova de Estratégia', romano:'III',
+    titulo:'Quíron vai avaliar seu raciocínio tático', itens:BLOCO_C,
+    frase:'Doze problemas, noventa segundos cada. Quando o tempo acaba, o item avança sozinho.',
+    instrucao:'Não é possível voltar dentro deste bloco. Medida recreativa de raciocínio — não é um teste de QI nem um instrumento padronizado.' },
+  { chave:'D', tipo:'cenario', nome:'Cenários', romano:'IV',
+    titulo:'O acampamento em movimento', itens:BLOCO_D,
+    frase:'Dez situações reais do dia a dia daqui. Responda rápido e sem tentar acertar.',
+    instrucao:'Cada alternativa revela uma coisa diferente. Nenhuma delas é a resposta certa.' },
+  { chave:'E', tipo:'valores', nome:'Valores e Estética', romano:'V',
+    titulo:'O que fica quando o resto some', itens:BLOCO_E,
+    frase:'Seis escolhas sobre ambiente, arma, ritmo e perda.',
+    instrucao:'Escolha por gosto, não por estratégia. É o último bloco.' }
+];
+
+/* Lista linear dos 58 itens, com metadados de bloco. */
+const ITENS = [];
+BLOCOS.forEach((b, bi) => b.itens.forEach((item, ii) => {
+  ITENS.push(Object.assign({}, item, {
+    bloco: bi, tipoBloco: b.tipo, posicaoBloco: ii + 1, totalBloco: b.itens.length
+  }));
+}));
+
+/* Estado da aplicação — tudo em memória, nada de armazenamento do navegador. */
+const estado = {
+  tela: 'abertura',
+  indice: 0,
+  respostas: {},   // id do item -> índice da alternativa (ou 1..5 no Likert)
+  ordens: {},      // id do item -> ordem embaralhada das alternativas
+  tempos: {},      // id do item do bloco C -> segundos restantes no momento da resposta
+  timer: null,
+  restante: TEMPO_ITEM,
+  resultado: null
+};
+
+/* Embaralhamento Fisher-Yates. Aplicado às alternativas dos blocos D e E a
+   cada carregamento, para que a posição na tela não vire pista. */
+function embaralhar(n){
+  const a = Array.from({length:n}, (_, i) => i);
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function prepararOrdens(){
+  BLOCO_D.forEach(i => { estado.ordens[i.id] = embaralhar(i.opcoes.length); });
+  BLOCO_E.forEach(i => { estado.ordens[i.id] = embaralhar(i.opcoes.length); });
+}
+
+/* --- 6.1 Vetor do usuário --------------------------------------------------
+   Cada item contribui com um vetor. Como há contribuições negativas (itens
+   Likert invertidos), normalizar apenas pelo máximo teórico produziria valores
+   negativos e quebraria a similaridade de cosseno. Por isso a normalização é
+   min-max: para cada dimensão calculamos a soma mínima e a máxima que aquele
+   conjunto de itens poderia gerar e mapeamos o resultado em [0, 1].          */
+function vetorUsuario(){
+  const soma = {}, minimo = {}, maximo = {};
+  SIGLAS.forEach(s => { soma[s] = 0; minimo[s] = 0; maximo[s] = 0; });
+
+  // Bloco A — Likert com itens invertidos pontuados como (6 - resposta).
+  BLOCO_A.forEach(item => {
+    const bruta = estado.respostas[item.id];
+    const efetiva = item.invertido ? 6 - bruta : bruta;
+    const fator = (efetiva - 3) / 2;             // -1 .. +1
+    for (const dim in item.contrib){
+      const c = item.contrib[dim];
+      if (bruta) soma[dim] += c * fator;
+      minimo[dim] += -Math.abs(c);
+      maximo[dim] += Math.abs(c);
+    }
+  });
+
+  // Blocos B, D e E — escolha única entre alternativas.
+  [BLOCO_B, BLOCO_D, BLOCO_E].forEach(bloco => bloco.forEach(item => {
+    const escolhida = estado.respostas[item.id];
+    const dims = new Set();
+    item.opcoes.forEach(o => Object.keys(o.contrib).forEach(d => dims.add(d)));
+    dims.forEach(dim => {
+      const valores = item.opcoes.map(o => o.contrib[dim] || 0);
+      minimo[dim] += Math.min.apply(null, valores);
+      maximo[dim] += Math.max.apply(null, valores);
+    });
+    if (escolhida !== undefined && item.opcoes[escolhida]){
+      const c = item.opcoes[escolhida].contrib;
+      for (const dim in c) soma[dim] += c[dim];
+    }
+  }));
+
+  // Bloco C — alimenta somente LOG.
+  const log = pontuacaoLogica();
+  soma.LOG = log.bruto; minimo.LOG = 0; maximo.LOG = log.maximo;
+
+  const normalizado = {};
+  SIGLAS.forEach(s => {
+    const amplitude = maximo[s] - minimo[s];
+    normalizado[s] = amplitude === 0 ? 0.5
+      : Math.min(1, Math.max(0, (soma[s] - minimo[s]) / amplitude));
+  });
+  return { soma, minimo, maximo, normalizado, log };
+}
+
+/* --- Pontuação do bloco C --------------------------------------------------
+   Acertos ponderados pela dificuldade, com bônus de velocidade de até 10%
+   aplicado somente em acertos: bonus = 0.10 * (tempo_restante / 90).        */
+function pontuacaoLogica(){
+  let bruto = 0, maximo = 0, acertos = 0, somaTempo = 0, respondidos = 0;
+  const porSubtipo = {};
+  BLOCO_C.forEach(item => {
+    maximo += item.peso * (1 + BONUS_VELOCIDADE);
+    if (!porSubtipo[item.subtipo]) porSubtipo[item.subtipo] = { acertos:0, total:0 };
+    porSubtipo[item.subtipo].total++;
+    const resposta = estado.respostas[item.id];
+    const restante = estado.tempos[item.id] === undefined ? 0 : estado.tempos[item.id];
+    if (resposta !== undefined){
+      respondidos++;
+      somaTempo += (TEMPO_ITEM - restante);
+      if (resposta === item.correta){
+        acertos++;
+        porSubtipo[item.subtipo].acertos++;
+        bruto += item.peso * (1 + BONUS_VELOCIDADE * (restante / TEMPO_ITEM));
+      }
+    } else {
+      somaTempo += TEMPO_ITEM;
+    }
+  });
+  return {
+    bruto, maximo, acertos, respondidos, porSubtipo,
+    tempoMedio: BLOCO_C.length ? somaTempo / BLOCO_C.length : 0
+  };
+}
+
+/* --- 6.2 e 6.3 Comparação com as cabanas ---------------------------------- */
+function cosseno(u, c){
+  let prod = 0, nu = 0, nc = 0;
+  SIGLAS.forEach(s => { prod += u[s] * c[s]; nu += u[s] * u[s]; nc += c[s] * c[s]; });
+  if (nu === 0 || nc === 0) return 0;
+  return prod / (Math.sqrt(nu) * Math.sqrt(nc));
+}
+
+function calcularResultado(){
+  const vetor = vetorUsuario();
+  const u = vetor.normalizado;
+
+  // 1) vetor da cabana normalizado (peso / 5)
+  // 2) similaridade de cosseno
+  // 3) correção de raridade antes do softmax: cabanas com muitos pesos altos
+  //    são "atratores" naturais e precisam ser penalizadas para não dominar
+  const linhas = ELEGIVEIS.map(cab => {
+    const c = {};
+    SIGLAS.forEach(s => { c[s] = cab.pesos[s] / 5; });
+    const sim = cosseno(u, c);
+    const fatorRaridade = 1 / Math.pow(cab.popularidade, EXPOENTE_RARIDADE);
+    return { cabana: cab, sim, ajustada: sim * fatorRaridade, fatorRaridade };
+  });
+
+  // 4) softmax com temperatura sobre a similaridade corrigida
+  const maiorAjustada = Math.max.apply(null, linhas.map(l => l.ajustada));
+  let somaExp = 0;
+  linhas.forEach(l => { l.exp = Math.exp((l.ajustada - maiorAjustada) / TEMPERATURA); somaExp += l.exp; });
+  linhas.forEach(l => { l.percentual = (l.exp / somaExp) * 100; });
+
+  linhas.sort((a, b) => b.percentual - a.percentual);
+
+  // 5) desempate: diferença menor que 1,5 ponto percentual entre as duas
+  //    primeiras é decidida pela dimensão em que o usuário pontuou mais alto
+  let desempate = null;
+  if (linhas.length > 1 && (linhas[0].percentual - linhas[1].percentual) < MARGEM_DESEMPATE){
+    const dimTopo = SIGLAS.slice().sort((a, b) => u[b] - u[a])[0];
+    const A = linhas[0], B = linhas[1];
+    let vencedor = null;
+    if (B.cabana.pesos[dimTopo] > A.cabana.pesos[dimTopo]) vencedor = B;
+    else if (A.cabana.pesos[dimTopo] > B.cabana.pesos[dimTopo]) vencedor = A;
+    else vencedor = (B.cabana.popularidade < A.cabana.popularidade) ? B : A;
+    desempate = { dimensao: dimTopo, aplicado: vencedor === B };
+    if (vencedor === B){
+      // Troca posições e também os percentuais: como o par era estatisticamente
+      // indistinguível, quem venceu o desempate fica com a fatia maior. Sem isso
+      // o ranking mostraria o primeiro colocado com barra menor que o segundo.
+      const pa = A.percentual, pb = B.percentual;
+      A.percentual = pb; B.percentual = pa;
+      linhas[0] = B; linhas[1] = A;
+    }
+  }
+
+  // Aliado natural: a cabana cujo vetor é mais próximo do vetor da campeã.
+  const campea = linhas[0].cabana;
+  const aliado = ELEGIVEIS
+    .filter(c => c.num !== campea.num)
+    .map(c => {
+      const a = {}, b = {};
+      SIGLAS.forEach(s => { a[s] = campea.pesos[s] / 5; b[s] = c.pesos[s] / 5; });
+      return { cabana:c, s:cosseno(a, b) };
+    })
+    .sort((x, y) => y.s - x.s)[0].cabana;
+
+  return { vetor, linhas, desempate, aliado, codigo: codigoQuatroLetras(u) };
+}
+
+/* --- Código lúdico de quatro letras ---------------------------------------
+   Vem só do bloco B. É informação secundária e explicitamente recreativa:
+   não é um tipo psicológico e não entra no cálculo da cabana.               */
+function codigoQuatroLetras(u){
+  const contagem = { I:0, E:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+  BLOCO_B.forEach(item => {
+    const r = estado.respostas[item.id];
+    if (r !== undefined) contagem[item.opcoes[r].polo]++;
+  });
+  const par = (a, b, dimA, dimB) =>
+    contagem[a] === contagem[b] ? (u[dimA] >= u[dimB] ? a : b)
+                                : (contagem[a] > contagem[b] ? a : b);
+  return par('I','E','MIS','SOC') + par('S','N','PRA','MIS') +
+         par('T','F','EST','EMP') + par('J','P','DIS','RIS');
+}
+
+/* Auditoria das oportunidades de pontuação (usada para gerar o comentário do
+   topo desta seção). Disponível no console: auditarOportunidades(). */
+function auditarOportunidades(){
+  const cont = {}; SIGLAS.forEach(s => cont[s] = 0);
+  const marcar = dims => new Set(dims).forEach(d => cont[d]++);
+  BLOCO_A.forEach(i => marcar(Object.keys(i.contrib)));
+  [BLOCO_B, BLOCO_D, BLOCO_E].forEach(b => b.forEach(i => {
+    const dims = []; i.opcoes.forEach(o => dims.push.apply(dims, Object.keys(o.contrib)));
+    marcar(dims);
+  }));
+  cont.LOG = BLOCO_C.length;
+  return cont;
+}
+
+/* ============================================================================
+   7. INTERFACE
+   ============================================================================ */
+const $ = s => document.querySelector(s);
+const TELAS = ['abertura','portal','teste','calculo','resultado'];
+
+function mostrarTela(nome){
+  estado.tela = nome;
+  TELAS.forEach(t => $('#tela-' + t).classList.toggle('ativa', t === nome));
+  window.scrollTo({ top:0, behavior:'auto' });
+}
+
+/* --- Campo de estrelas: no máximo 120, cintilação lenta e aleatória ------- */
+function semearEstrelas(){
+  const svg = $('#estrelas');
+  let saida = '';
+  for (let i = 0; i < 120; i++){
+    const x = (Math.random() * 1000).toFixed(1);
+    const y = (Math.random() * 1000).toFixed(1);
+    const r = (Math.random() * 1.1 + 0.4).toFixed(2);
+    const dur = (Math.random() * 5 + 3).toFixed(1);
+    const atraso = (Math.random() * 6).toFixed(1);
+    saida += '<circle class="estrela" cx="' + x + '" cy="' + y + '" r="' + r +
+             '" style="animation-duration:' + dur + 's; animation-delay:' + atraso + 's"/>';
+  }
+  svg.innerHTML = saida;
+}
+
+/* --- Grupo de alternativas com navegação por teclado ----------------------
+   Padrão radiogroup: Tab entra no grupo, setas movem e selecionam,
+   Enter e Espaço confirmam. Um único item recebe tabindex 0 (roving).      */
+function montarGrupo(alvo, itens, selecionado, aoSelecionar, opcoes){
+  const cfg = opcoes || {};
+  const grupo = document.createElement('div');
+  grupo.className = 'opcoes ' + (cfg.classe || '');
+  grupo.setAttribute('role', 'radiogroup');
+  grupo.setAttribute('aria-label', cfg.rotulo || 'Alternativas');
+  const botoes = [];
+
+  /* Atualiza o estado visual sem redesenhar o item, para não perder o foco. */
+  function aplicar(sel){
+    botoes.forEach((b, i) => {
+      b.setAttribute('aria-checked', String(sel === i));
+      b.tabIndex = (sel === i) ? 0 : -1;
+    });
+    if ((sel === undefined || sel === null || sel < 0) && botoes[0]) botoes[0].tabIndex = 0;
+  }
+
+  itens.forEach((it, i) => {
+    const b = document.createElement('div');
+    b.className = 'opcao';
+    b.setAttribute('role', 'radio');
+    let interior = '';
+    if (cfg.marcador !== false) interior += '<span class="marca-sel" aria-hidden="true"></span>';
+    if (it.icone) interior += svgIcone(it.icone);
+    if (it.figura) interior += figura(it.figura);
+    if (it.letra) interior += '<span class="letra">' + it.letra + '</span>';
+    interior += '<span class="rot">' + (it.texto || '') + '</span>';
+    b.innerHTML = interior;
+    b.addEventListener('click', () => { aoSelecionar(i); aplicar(i); });
+    b.addEventListener('keydown', ev => {
+      const passo = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[ev.key];
+      if (passo){
+        ev.preventDefault();
+        const destino = (i + passo + itens.length) % itens.length;
+        aoSelecionar(destino); aplicar(destino); botoes[destino].focus();
+      } else if (ev.key === ' ' || ev.key === 'Enter'){
+        ev.preventDefault(); aoSelecionar(i); aplicar(i);
+      }
+    });
+    botoes.push(b);
+    grupo.appendChild(b);
+  });
+  aplicar(selecionado);
+  alvo.appendChild(grupo);
+}
+
+function svgIcone(chave){
+  return '<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" ' +
+         'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONES[chave] || '') + '</svg>';
+}
+
+/* --- Renderização de um item ---------------------------------------------- */
+function renderItem(){
+  const item = ITENS[estado.indice];
+  const bloco = BLOCOS[item.bloco];
+  const corpo = $('#corpo-item');
+  corpo.innerHTML = '';
+  $('#etiqueta-item').textContent = bloco.nome;
+  $('#rotulo-progresso').textContent = bloco.nome + ' — ' + item.posicaoBloco + ' de ' + item.totalBloco;
+  $('#rotulo-restante').textContent = (ITENS.length - estado.indice - 1) + ' restantes';
+  $('#preenchimento').style.width = ((estado.indice) / ITENS.length * 100).toFixed(1) + '%';
+  $('#nota-rodape-item').textContent = bloco.chave === 'C'
+    ? 'Medida recreativa de raciocínio. Não é um teste de QI: um teste padronizado exige aplicação controlada e normatização por amostra.'
+    : '';
+
+  const cartao = $('#cartao-pergunta');   // reinicia a transição de entrada da pergunta
+  cartao.classList.remove('entrando');
+  void cartao.offsetWidth;
+  cartao.classList.add('entrando');
+
+  const selecionado = estado.respostas[item.id];
+  const registrar = valor => { estado.respostas[item.id] = valor; atualizarNavegacao(); };
+
+  /* Bloco A — Likert */
+  if (item.tipoBloco === 'likert'){
+    corpo.insertAdjacentHTML('beforeend', '<p class="enunciado">' + item.texto + '</p>');
+    const alternativas = ESCALA_LIKERT.map(t => ({ texto:t }));
+    montarGrupo(corpo, alternativas, selecionado ? selecionado - 1 : undefined,
+      i => registrar(i + 1), { classe:'likert', rotulo:'Quanto você concorda', marcador:false });
+    corpo.insertAdjacentHTML('beforeend',
+      '<div class="escala-ancoras"><span>Discordo</span><span>Concordo</span></div>');
+
+  /* Bloco B — escolha forçada */
+  } else if (item.tipoBloco === 'dicotomia'){
+    corpo.insertAdjacentHTML('beforeend', '<p class="enunciado">' + item.enunciado + '</p>');
+    const alternativas = item.opcoes.map((o, i) => ({ texto:o.texto, letra:(i === 0 ? 'A' : 'B') }));
+    montarGrupo(corpo, alternativas, selecionado, registrar, { rotulo:item.enunciado });
+
+  /* Bloco C — prova de estratégia */
+  } else if (item.tipoBloco === 'logica'){
+    corpo.insertAdjacentHTML('beforeend',
+      '<p class="enunciado">' + item.enunciado + '</p>');
+    if (item.formato === 'numerico'){
+      corpo.insertAdjacentHTML('beforeend', '<div class="sequencia">' +
+        item.sequencia.map(n => '<b>' + n + '</b>').join('') +
+        '<b class="incognita" aria-label="valor desconhecido">?</b></div>');
+      montarGrupo(corpo, item.opcoes.map(t => ({ texto:t })), selecionado,
+        i => registrarLogica(item, i), { classe:'duas-colunas', rotulo:'Alternativas' });
+    } else if (item.formato === 'matriz'){
+      const g = item.grade;
+      corpo.insertAdjacentHTML('beforeend',
+        '<div class="matriz" role="img" aria-label="Matriz de figuras com uma célula vazia" ' +
+        'style="grid-template-columns:repeat(' + g.colunas + ',auto)">' +
+        g.celulas.map(c => c ? '<div class="celula">' + figura(c) + '</div>'
+                              : '<div class="celula incognita">?</div>').join('') + '</div>');
+      montarGrupo(corpo, item.opcoesFigura.map((f, i) => ({ figura:f, texto:'Opção ' + (i + 1) })),
+        selecionado, i => registrarLogica(item, i),
+        { classe:'opcoes-figura', rotulo:'Figuras', marcador:false });
+    } else {
+      if (item.figuraEnunciado){
+        corpo.insertAdjacentHTML('beforeend',
+          '<div class="matriz" style="grid-template-columns:auto"><div class="celula">' +
+          figura(item.figuraEnunciado) + '</div></div>');
+      }
+      if (item.opcoesFigura){
+        montarGrupo(corpo, item.opcoesFigura.map((f, i) => ({ figura:f, texto:'Opção ' + (i + 1) })),
+          selecionado, i => registrarLogica(item, i),
+          { classe:'opcoes-figura', rotulo:'Figuras', marcador:false });
+      } else {
+        montarGrupo(corpo, item.opcoes.map(t => ({ texto:t })), selecionado,
+          i => registrarLogica(item, i), { rotulo:'Alternativas' });
+      }
+    }
+
+  /* Bloco D — cenários */
+  } else if (item.tipoBloco === 'cenario'){
+    corpo.insertAdjacentHTML('beforeend',
+      '<p class="cena">' + item.cena + '</p><p class="enunciado">' + item.enunciado + '</p>');
+    const ordem = estado.ordens[item.id];
+    montarGrupo(corpo, ordem.map(i => ({ texto:item.opcoes[i].texto })),
+      selecionado === undefined ? undefined : ordem.indexOf(selecionado), pos => registrar(ordem[pos]),
+      { classe:'duas-colunas', rotulo:item.enunciado });
+
+  /* Bloco E — valores */
+  } else {
+    corpo.insertAdjacentHTML('beforeend', '<p class="enunciado">' + item.enunciado + '</p>');
+    const ordem = estado.ordens[item.id];
+    montarGrupo(corpo, ordem.map(i => ({ texto:item.opcoes[i].texto, icone:item.opcoes[i].icone })),
+      selecionado === undefined ? undefined : ordem.indexOf(selecionado), pos => registrar(ordem[pos]),
+      { classe:'grade-cards', rotulo:item.enunciado, marcador:false });
+  }
+
+  atualizarNavegacao();
+}
+
+/* No bloco C, o tempo restante no instante da resposta entra no bônus. */
+function registrarLogica(item, i){
+  estado.respostas[item.id] = i;
+  estado.tempos[item.id] = estado.restante;   // o bônus de velocidade usa o tempo do momento da resposta
+  atualizarNavegacao();
+}
+
+function atualizarNavegacao(){
+  const item = ITENS[estado.indice];
+  const cronometrado = item.tipoBloco === 'logica';
+  $('#btn-voltar').disabled = cronometrado || estado.indice === 0;
+  $('#btn-avancar').disabled = estado.respostas[item.id] === undefined;
+  $('#btn-avancar').textContent = (estado.indice === ITENS.length - 1) ? 'Ver resultado' : 'Avançar';
+}
+
+/* --- Cronômetro do bloco C ------------------------------------------------ */
+const CIRCUNFERENCIA = 2 * Math.PI * 29;
+
+function pintarAnel(){
+  const proporcao = Math.max(0, estado.restante) / TEMPO_ITEM;
+  $('#anel-frente').style.strokeDashoffset = (CIRCUNFERENCIA * (1 - proporcao)).toFixed(1);
+  $('#anel-num').textContent = Math.max(0, estado.restante);
+  const anel = $('#anel');
+  anel.classList.toggle('alerta', estado.restante <= 20);
+  anel.classList.toggle('critico', estado.restante <= 10);
+  if (estado.restante === 20) $('#aviso-tempo').textContent = 'Vinte segundos restantes.';
+  if (estado.restante === 10) $('#aviso-tempo').textContent = 'Dez segundos restantes.';
+}
+
+function iniciarCronometro(){
+  pararCronometro();
+  estado.restante = TEMPO_ITEM;
+  $('#area-cronometro').hidden = false;
+  $('#aviso-tempo').textContent = '';
+  $('#anel-frente').style.strokeDasharray = CIRCUNFERENCIA.toFixed(1);
+  pintarAnel();
+  estado.timer = setInterval(() => {
+    estado.restante--;
+    pintarAnel();
+    if (estado.restante <= 0){
+      const item = ITENS[estado.indice];
+      if (estado.respostas[item.id] === undefined) estado.tempos[item.id] = 0;
+      avancar(true);
+    }
+  }, 1000);
+}
+function pararCronometro(){
+  if (estado.timer){ clearInterval(estado.timer); estado.timer = null; }
+  $('#area-cronometro').hidden = true;
+}
+
+/* --- Navegação entre itens e blocos --------------------------------------- */
+function abrirItem(i){
+  estado.indice = i;
+  const item = ITENS[i];
+  mostrarTela('teste');
+  renderItem();
+  if (item.tipoBloco === 'logica') iniciarCronometro(); else pararCronometro();
+  const primeira = $('#corpo-item').querySelector('.opcao');
+  if (primeira) primeira.focus({ preventScroll:true });
+}
+
+function mostrarPortal(indiceBloco, indiceItem){
+  pararCronometro();
+  const b = BLOCOS[indiceBloco];
+  $('#portal-num').textContent = b.romano;
+  $('#portal-etiqueta').textContent = 'Bloco ' + b.chave + ' — ' + b.nome;
+  $('#portal-titulo').textContent = b.titulo;
+  $('#portal-frase').textContent = b.frase;
+  $('#portal-instrucao').textContent = b.instrucao;
+  const botao = $('#btn-portal');
+  botao.textContent = indiceBloco === 0 ? 'Começar o primeiro bloco' : 'Continuar';
+  botao.onclick = () => abrirItem(indiceItem);
+  mostrarTela('portal');
+  botao.focus({ preventScroll:true });
+}
+
+function avancar(automatico){
+  const atual = ITENS[estado.indice];
+  if (!automatico && estado.respostas[atual.id] === undefined) return;
+  if (estado.indice === ITENS.length - 1){ pararCronometro(); finalizar(); return; }
+  const proximo = ITENS[estado.indice + 1];
+  if (proximo.bloco !== atual.bloco) mostrarPortal(proximo.bloco, estado.indice + 1);
+  else abrirItem(estado.indice + 1);
+}
+
+function voltar(){
+  if (estado.indice === 0) return;
+  const anterior = ITENS[estado.indice - 1];
+  if (anterior.tipoBloco === 'logica') return;   // não se volta para dentro do bloco cronometrado
+  abrirItem(estado.indice - 1);
+}
+
+/* --- Tela de cálculo ------------------------------------------------------- */
+const FRASES_CALCULO = [
+  'Comparando o seu vetor com o das dezoito cabanas.',
+  'A lareira do campo comum ficou mais alta por um segundo.',
+  'Alguma coisa acendeu sobre a sua cabeça.'
+];
+function finalizar(){
+  mostrarTela('calculo');
+  let i = 0;
+  $('#calculo-frase').textContent = FRASES_CALCULO[0];
+  const rot = setInterval(() => {
+    i++;
+    if (i < FRASES_CALCULO.length) $('#calculo-frase').textContent = FRASES_CALCULO[i];
+  }, 900);
+  setTimeout(() => {
+    clearInterval(rot);
+    estado.resultado = calcularResultado();
+    renderResultado();
+  }, 2700);
+}
+
+/* --- Utilidades de texto --------------------------------------------------- */
+const nomeDim = s => (DIMENSOES.find(d => d.sigla === s) || {}).nome || s;
+const pct = v => Math.round(v * 100) + '%';
+
+function ordenarDims(u){ return SIGLAS.slice().sort((a, b) => u[b] - u[a]); }
+
+/* Parágrafo gerado a partir das respostas reais — é o que impede o resultado
+   de ser um texto fixo com o nome trocado. */
+function paragrafoPessoal(res){
+  const u = res.vetor.normalizado;
+  const ord = ordenarDims(u);
+  const log = res.vetor.log;
+  const altas = ord.slice(0, 3).map(s => nomeDim(s).toLowerCase() + ' (' + pct(u[s]) + ')');
+  const baixa = ord[ord.length - 1];
+  return 'Nas suas respostas, as três dimensões mais altas foram ' + altas[0] + ', ' + altas[1] +
+    ' e ' + altas[2] + '; a mais baixa foi ' + nomeDim(baixa).toLowerCase() + ' (' + pct(u[baixa]) +
+    '). Na prova de estratégia você acertou ' + log.acertos + ' dos 12 itens, com ' +
+    Math.round(log.tempoMedio) + ' segundos em média por item — medida recreativa, sem valor diagnóstico. ' +
+    'O código lúdico das dicotomias ficou em ' + res.codigo + '.';
+}
+
+/* Explica uma afinidade secundária apontando as duas dimensões que mais
+   contribuíram para aquela proximidade específica. */
+function explicarAfinidade(cab, u){
+  const dims = SIGLAS.slice()
+    .sort((a, b) => (u[b] * cab.pesos[b]) - (u[a] * cab.pesos[a]))
+    .slice(0, 2).map(s => nomeDim(s).toLowerCase());
+  return 'Aparece aqui por causa da combinação entre ' + dims[0] + ' e ' + dims[1] + '.';
+}
+
+/* --- Gráfico de radar em SVG puro ----------------------------------------- */
+function radarSVG(u, cab){
+  const cx = 230, cy = 208, R = 122, n = SIGLAS.length;
+  const ponto = (i, r) => {
+    const a = (-90 + i * 360 / n) * Math.PI / 180;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  };
+  const poligono = valores => valores.map((v, i) => ponto(i, R * v).map(x => x.toFixed(1)).join(',')).join(' ');
+
+  let malha = '';
+  [0.25, 0.5, 0.75, 1].forEach(f => {
+    malha += '<polygon class="malha" points="' + poligono(SIGLAS.map(() => f)) + '"/>';
+  });
+  let eixos = '', rotulos = '';
+  SIGLAS.forEach((s, i) => {
+    const p = ponto(i, R);
+    eixos += '<line class="eixo" x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>';
+    const l = ponto(i, R + 20);
+    const ancora = l[0] > cx + 3 ? 'start' : (l[0] < cx - 3 ? 'end' : 'middle');
+    rotulos += '<text class="rotulo" x="' + l[0].toFixed(1) + '" y="' + (l[1] + 3).toFixed(1) +
+               '" text-anchor="' + ancora + '">' + s + '</text>';
+  });
+
+  const doUsuario = SIGLAS.map(s => u[s]);
+  const doIdeal = SIGLAS.map(s => cab.pesos[s] / 5);
+  return '<svg class="radar" viewBox="0 0 460 420" role="img" aria-label="Gráfico de radar comparando o seu perfil nas 15 dimensões com o perfil ideal da cabana">' +
+    malha + eixos +
+    '<polygon class="ideal" points="' + poligono(doIdeal) + '"/>' +
+    '<polygon class="usuario" points="' + poligono(doUsuario) + '"/>' +
+    rotulos + '</svg>';
+}
+
+/* --- Linhas do ranking ----------------------------------------------------- */
+function linhaRank(l, i, maior){
+  return '<div class="linha-rank' + (i === 0 ? ' destaque' : '') + '">' +
+    '<span class="pos">' + (i + 1) + '</span>' +
+    '<div style="min-width:0">' +
+      '<div class="nome">' + svgEmblema(l.cabana.chave, 'emb') +
+        '<span>Cabana ' + l.cabana.num + ' — ' + l.cabana.nome + '</span></div>' +
+      '<div class="barra-rank"><i style="width:' + (l.percentual / maior * 100).toFixed(1) + '%"></i></div>' +
+    '</div>' +
+    '<span class="val tabular">' + l.percentual.toFixed(1) + '%</span></div>';
+}
+
+/* --- Painel de dados brutos ------------------------------------------------ */
+function tabelaFatores(){
+  const fatores = {};
+  BLOCO_A.forEach(item => {
+    const bruta = estado.respostas[item.id] || 3;
+    const efetiva = item.invertido ? 6 - bruta : bruta;
+    if (!fatores[item.fator]) fatores[item.fator] = [];
+    fatores[item.fator].push(efetiva);
+  });
+  return Object.keys(fatores).map(f => {
+    const m = fatores[f].reduce((a, b) => a + b, 0) / fatores[f].length;
+    return '<tr><th scope="row">' + f + '</th><td class="num">' + Math.round((m - 1) / 4 * 100) + '%</td></tr>';
+  }).join('');
+}
+
+function tabelaLogica(log){
+  const linhas = Object.keys(log.porSubtipo).map(k => {
+    const s = log.porSubtipo[k];
+    return '<tr><th scope="row">' + k + '</th><td class="num">' + s.acertos + '/' + s.total +
+           '</td><td class="num">' + Math.round(s.acertos / s.total * 100) + '%</td></tr>';
+  }).join('');
+  return '<table class="dados"><caption class="so-leitor">Desempenho por subtipo</caption>' +
+    '<thead><tr><th>Subtipo</th><th class="num">Acertos</th><th class="num">Percentual</th></tr></thead>' +
+    '<tbody>' + linhas + '</tbody></table>';
+}
+
+function tabelaTracos(u){
+  return '<table class="dados"><thead><tr><th>Dimensão</th><th class="num">Escore</th></tr></thead><tbody>' +
+    SIGLAS.map(s => '<tr><th scope="row">' + nomeDim(s) + ' (' + s + ')</th><td class="num">' + pct(u[s]) + '</td></tr>').join('') +
+    '</tbody></table>';
+}
+
+/* --- Resumo em texto para a área de transferência -------------------------- */
+function resumoTexto(res){
+  const c = res.linhas[0].cabana, u = res.vetor.normalizado;
+  return 'Acampamento Meio-Sangue — resultado do teste\n' +
+    'Cabana ' + c.num + ' — ' + c.nome + ' (afinidade ' + Math.round(res.linhas[0].sim * 100) + '%)\n' +
+    'Afinidades secundárias: ' + res.linhas[1].cabana.nome + ' e ' + res.linhas[2].cabana.nome + '\n' +
+    'Código lúdico das dicotomias: ' + res.codigo + '\n' +
+    'Prova de estratégia (medida recreativa): ' + res.vetor.log.acertos + '/12 acertos\n' +
+    'Traços: ' + SIGLAS.map(s => s + ' ' + pct(u[s])).join(', ') + '\n' +
+    'Teste recreativo de fã, sem vínculo oficial. Universo criado por Rick Riordan.';
+}
+
+/* --- Montagem da tela de resultado ---------------------------------------- */
+function renderResultado(){
+  const res = estado.resultado;
+  const linha = res.linhas[0], cab = linha.cabana, u = res.vetor.normalizado;
+  const maior = res.linhas[0].percentual;
+  const rival = CABANAS.find(c => c.num === cab.rival);
+  const meandro = '<svg class="meandro" viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true">' +
+    '<path d="M0 8h20V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v12h12V2h12v6h20" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+  const html =
+  '<div class="revelacao">' +
+    svgEmblema(cab.chave, 'emblema-grande', 'Emblema da cabana de ' + cab.nome) +
+    '<p class="claim">Você foi reivindicado por ' + cab.divindade + '</p>' +
+    '<h1 id="resultado-titulo">Cabana ' + cab.num + ' — ' + cab.nome + '</h1>' +
+    '<p class="afinidade">' + Math.round(linha.sim * 100) + '%</p>' +
+    '<p class="mini">Afinidade medida pela similaridade de cosseno entre o seu vetor de 15 traços e o vetor da cabana. ' +
+      (res.desempate ? 'Houve empate técnico no topo, desfeito pela sua dimensão mais alta (' + nomeDim(res.desempate.dimensao) + ').' : '') +
+    '</p>' +
+  '</div>' + meandro +
+
+  '<div class="painel retrato">' +
+    RETRATOS[cab.num].map(p => '<p>' + p + '</p>').join('') +
+    '<p>' + paragrafoPessoal(res) + '</p>' +
+  '</div>' +
+
+  '<div class="grade-2">' +
+    '<div class="painel">' +
+      '<p class="sobrancelha">Seu perfil x perfil da cabana</p>' +
+      '<h3>Quinze dimensões</h3>' +
+      radarSVG(u, cab) +
+      '<div class="legenda"><span><i></i>Você</span><span><i class="tracejado"></i>Perfil ideal de ' + cab.nome + '</span></div>' +
+    '</div>' +
+    '<div class="painel">' +
+      '<p class="sobrancelha">Distribuição completa</p>' +
+      '<h3>As dezoito cabanas</h3>' +
+      res.linhas.slice(0, 5).map((l, i) => linhaRank(l, i, maior)).join('') +
+      '<details class="bloco-dobra"><summary>Ver as outras treze</summary>' +
+        res.linhas.slice(5).map((l, i) => linhaRank(l, i + 5, maior)).join('') +
+      '</details>' +
+      '<p class="mini">Percentuais gerados por softmax (T = ' + TEMPERATURA + ') sobre a similaridade corrigida por raridade.</p>' +
+    '</div>' +
+  '</div>' +
+
+  '<div class="painel">' +
+    '<p class="sobrancelha">Afinidades secundárias</p>' +
+    '<h3>Onde mais você caberia</h3>' +
+    res.linhas.slice(1, 3).map(l =>
+      '<p><strong>Cabana ' + l.cabana.num + ' — ' + l.cabana.nome + '</strong> (' + l.percentual.toFixed(1) + '%). ' +
+      explicarAfinidade(l.cabana, u) + '</p>').join('') +
+  '</div>' +
+
+  '<div class="painel">' +
+    '<p class="sobrancelha">No acampamento</p>' +
+    '<h3>O que isso significa na prática</h3>' +
+    '<div class="itens-tematicos">' +
+      '<div class="item-tema"><b>Arma sugerida</b>' + cab.arma + '</div>' +
+      '<div class="item-tema"><b>Missão típica</b>' + cab.missao + '</div>' +
+      '<div class="item-tema"><b>Aliado natural</b>Cabana ' + res.aliado.num + ' — ' + res.aliado.nome +
+        ', o vetor mais próximo do seu.</div>' +
+      '<div class="item-tema"><b>Rival natural</b>Cabana ' + rival.num + ' — ' + rival.nome + '.</div>' +
+      '<div class="item-tema"><b>Frase da cabana</b>' + cab.frase + '</div>' +
+    '</div>' +
+  '</div>' +
+
+  '<details class="bloco-dobra"><summary>Dados brutos, para quem gosta</summary>' +
+    '<h4>Bloco A — cinco fatores</h4>' +
+    '<table class="dados"><thead><tr><th>Fator</th><th class="num">Escore</th></tr></thead><tbody>' +
+      tabelaFatores() + '</tbody></table>' +
+    '<h4>Bloco B — código lúdico</h4>' +
+    '<p class="mini">Código: <strong>' + res.codigo + '</strong>. É informação secundária e recreativa: não é um tipo psicológico, não entra no cálculo da cabana e não descreve capacidade nenhuma.</p>' +
+    '<h4>Bloco C — prova de estratégia (medida recreativa)</h4>' +
+    '<p class="mini">' + res.vetor.log.acertos + ' acertos em 12. Pontuação ponderada: ' +
+      res.vetor.log.bruto.toFixed(2) + ' de ' + res.vetor.log.maximo.toFixed(2) +
+      '. Tempo médio por item: ' + Math.round(res.vetor.log.tempoMedio) + ' segundos.</p>' +
+    tabelaLogica(res.vetor.log) +
+    '<h4>Vetor final normalizado</h4>' + tabelaTracos(u) +
+  '</details>' +
+
+  '<div class="acoes">' +
+    '<button class="btn btn-primario" id="btn-refazer" type="button">Refazer o teste</button>' +
+    '<button class="btn btn-fantasma" id="btn-ver-cabanas" type="button">Ver todas as cabanas</button>' +
+    '<button class="btn btn-fantasma" id="btn-copiar" type="button">Copiar resultado</button>' +
+  '</div>' +
+  '<p class="mini" id="aviso-copia" role="status" aria-live="polite"></p>' +
+  '<textarea class="caixa-copia" id="caixa-copia" readonly aria-label="Resumo do resultado para copiar manualmente"></textarea>' +
+
+  '<footer class="rodape">' +
+    '<p>Universo de Percy Jackson e os Olimpianos e de Os Heróis do Olimpo criado por Rick Riordan. Este é um projeto de fã, não oficial, sem vínculo com o autor ou com as editoras e sem fins comerciais.</p>' +
+    '<p>O teste é entretenimento. A prova de estratégia é uma medida recreativa de raciocínio e não um teste de QI: instrumentos padronizados exigem aplicação controlada, normatização por amostra e evidências de validade, nada disso presente aqui. O código de quatro letras é igualmente lúdico e não corresponde a nenhum diagnóstico.</p>' +
+  '</footer>';
+
+  const tela = $('#tela-resultado');
+  tela.innerHTML = html;
+  mostrarTela('resultado');
+  tela.focus({ preventScroll:true });
+
+  $('#btn-refazer').addEventListener('click', reiniciar);
+  $('#btn-ver-cabanas').addEventListener('click', () => abrirEnciclopedia());
+  $('#btn-copiar').addEventListener('click', () => {
+    const texto = resumoTexto(res);
+    const falhar = () => {
+      const caixa = $('#caixa-copia');
+      caixa.value = texto; caixa.classList.add('visivel'); caixa.select();
+      $('#aviso-copia').textContent = 'Não foi possível copiar automaticamente. O texto está selecionado abaixo — use Ctrl+C ou Cmd+C.';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto)
+        .then(() => { $('#aviso-copia').textContent = 'Resultado copiado.'; })
+        .catch(falhar);
+    } else falhar();
+  });
+}
+
+function reiniciar(){
+  pararCronometro();
+  estado.respostas = {}; estado.tempos = {}; estado.resultado = null; estado.indice = 0;
+  prepararOrdens();
+  mostrarTela('abertura');
+  $('#btn-comecar').focus({ preventScroll:true });
+}
+
+/* --- Enciclopédia ---------------------------------------------------------- */
+let focoAnterior = null;
+
+function montarEnciclopedia(){
+  $('#lista-cabanas').innerHTML = CABANAS.map(c =>
+    '<div class="cabana-verbete' + (c.elegivel ? '' : ' inelegivel') + '">' +
+      svgEmblema(c.chave, '', 'Emblema de ' + c.nome) +
+      '<div><h4>Cabana ' + c.num + ' — ' + c.nome +
+        (c.elegivel ? '' : '<span class="etiqueta">sem resultado possível</span>') + '</h4>' +
+        '<p>' + c.verbete + '</p></div></div>').join('');
+}
+
+function abrirEnciclopedia(){
+  focoAnterior = document.activeElement;
+  $('#enciclopedia').classList.add('ativa');
+  $('#btn-fechar-enciclopedia').focus({ preventScroll:true });
+}
+function fecharEnciclopedia(){
+  $('#enciclopedia').classList.remove('ativa');
+  if (focoAnterior) focoAnterior.focus({ preventScroll:true });
+}
+
+/* --- Início ---------------------------------------------------------------- */
+function iniciar(){
+  semearEstrelas();
+  prepararOrdens();
+  montarEnciclopedia();
+  $('#btn-comecar').addEventListener('click', () => mostrarPortal(0, 0));
+  $('#btn-avancar').addEventListener('click', () => avancar(false));
+  $('#btn-voltar').addEventListener('click', voltar);
+  $('#btn-enciclopedia').addEventListener('click', abrirEnciclopedia);
+  $('#btn-fechar-enciclopedia').addEventListener('click', fecharEnciclopedia);
+  $('#enciclopedia').addEventListener('click', ev => { if (ev.target.id === 'enciclopedia') fecharEnciclopedia(); });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && $('#enciclopedia').classList.contains('ativa')) fecharEnciclopedia();
+  });
+}
+document.addEventListener('DOMContentLoaded', iniciar);
+</script>
+</body>
+</html>
